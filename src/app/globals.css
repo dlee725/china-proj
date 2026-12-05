@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #faf9f6;
+  --color-surface: #ffffff;
+  --color-border-subtle: #e5e2dc;
+  --color-pine: #1b4332;
+  --color-pine-dark: #143326;
+  --color-terracotta: #d95d39;
+  --color-terracotta-dark: #c14b29;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+
+  --font-sans: var(--font-jakarta), var(--font-noto-sc), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: #faf9f6;
+  color: #1c1917;
+  font-family: var(--font-sans);
+}
+
+.font-cjk {
+  font-family: var(--font-noto-sc), var(--font-jakarta), system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle topo contour background utility for editorial hero headers */
+.bg-topo-pattern {
+  background-color: #faf9f6;
+  background-image: radial-gradient(circle at 20% 20%, rgba(27, 67, 50, 0.045) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(217, 93, 57, 0.05) 0%, transparent 40%),
+    repeating-radial-gradient(
+      circle at 80% 10%,
+      transparent 0,
+      transparent 28px,
+      rgba(27, 67, 50, 0.035) 28px,
+      rgba(27, 67, 50, 0.035) 29px
+    );
+}

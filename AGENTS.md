@@ -1,0 +1,64 @@
+# AGENTS.md — Self-Guided China Hiking Platform
+
+This repository is a self-guided China hiking platform built for international hikers. Every contributor and AI agent operating in this workspace MUST uphold the seven core invariants below without exception.
+
+---
+
+## Core Invariants
+
+### 1. Strict WGS-84 (`EPSG:4326`) Geospatial Standard
+- **All** stored, API-returned, and exported coordinates, tracks, and waypoints (PostGIS `geometry`/`geography`, GeoJSON, GPX, KML) MUST use **WGS-84 (`EPSG:4326`)**.
+- Persisting, caching, or exporting **GCJ-02 ("Mars Coordinates")** or **BD-09** coordinates is strictly prohibited.
+- Any track or POI sourced from Chinese mapping platforms MUST be converted to WGS-84 and drift-audited at ingestion time before persistence.
+- Coordinates MUST fall within valid China mainland/border bounds (`lat: 18..54`, `lng: 73..135`) and pass elevation sanity checks where elevation is present.
+
+### 2. Mandatory Bilingual Data (`English` + `Simplified Chinese`)
+- All locations, trails, stages, POIs, lodging, permits/alerts, and bilingual communication cards MUST include both non-empty **English (`_en`)** and **Simplified Chinese (`_zh`, `zh-Hans`)** fields.
+- Pinyin is optional and supplementary only—it MUST NEVER replace Simplified Chinese characters.
+
+### 3. Zod Validation on All Data Boundaries
+- Every data boundary—HTTP API inputs and outputs, GPX/GeoJSON ingestion pipelines, database seed/write scripts, and external data imports—MUST validate payloads using canonical Zod schemas from `src/lib/schemas/`.
+- Unvalidated `any` payloads or unchecked JSON casts crossing boundaries are prohibited.
+
+### 4. Global Hosting Without Mainland ICP Dependencies
+- Application hosting, databases, object storage, authentication, analytics, and map tile providers MUST run on global infrastructure with **zero mainland China ICP filing dependencies**.
+- Do NOT introduce runtime dependencies on mainland-only CDNs, SDKs, or map providers that require an ICP license or enforce GCJ-02 tile offsets (e.g., Baidu Maps or Amap JS SDKs).
+
+### 5. Strict Prohibition on Closed or Unrestored "Wild" Routes
+- Publishing, indexing, or generating GPX tracks for **closed**, **restricted**, **border/military-permit-violating**, or **unrestored "wild" routes** (e.g., Wild Great Wall / 野长城, closed nature reserve core zones, illegal traverses such as Ao-Tai / 鳌太线) is strictly prohibited.
+- Every published trail MUST have a verified legal access status (`open` or `seasonal_open`), active `permits_and_alerts` coverage, and a recorded compliance audit timestamp.
+
+### 6. Private Concierge Ops & Zero Public PII / Vendor Contact Exposure
+- Vendor WeChat IDs, personal phone numbers, wholesale/net rates, and hiker passport PII MUST NEVER be returned by public API routes (`/api/trails/*`, etc.), serialized in public Server Component props, or rendered in public UI components.
+- Public `lodging` endpoints and UI may expose only public-safe booking metadata (e.g., concierge availability indicator or public OTA listing channel), never private vendor contact handles or internal pricing.
+- All private concierge tables (`private_vendors`, `booking_requests`, `hiker_traveler_vault`, `vendor_outreach_logs`) MUST be protected by Postgres/Supabase Row-Level Security (RLS) and accessed exclusively via authenticated `/api/admin/*` endpoints.
+
+### 7. Licensed Inbound Fulfillment Compliance
+- Middleman/concierge booking fulfillment MUST route through **licensed inbound travel partners** (`licensed_partner`) or **pay-at-property holds** (`pay_at_property_hold`) rather than direct unlicensed travel-agency packaging.
+- Never bundle transport, guiding, and lodging into an unlicensed direct tour package.
+
+---
+
+## Repository Map
+
+- [docs/PRD.md](./docs/PRD.md) — Product requirements, 6 core domain entities, and pilot destination scope.
+- `.agents/rules/` — Modular workspace rules (`geospatial-wgs84.md`, `compliance-safety.md`, `database-schema.md`, `release-audit.md`, `private-ops-security.md`).
+- `.agents/skills/` — Operational skills (`gpx-ingest-convert`, `generate-bilingual-card`, `route-compliance-audit`, `vendor-outreach-draft`).
+- `db/schema.sql` — PostGIS-ready PostgreSQL schema (`SRID=4326`).
+- `src/lib/schemas/` — Canonical Zod schemas and inferred TypeScript types.
+- `src/data/` — Zod-validated pilot dataset (Tiger Leaping Gorge, Yubeng Village, Huangshan).
+- `src/app/` — Next.js App Router UI and API routes.
+- `tests/` — Vitest baseline test suite.
+
+---
+
+## Required Verification Commands
+
+Before completing any code or schema change, run:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
