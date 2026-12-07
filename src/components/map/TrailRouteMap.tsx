@@ -212,7 +212,7 @@ export function TrailRouteMap({
   const renderMapSurface = (isModal: boolean) => (
     <div
       className={`relative flex flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#F2F6EE] select-none ${
-        isModal ? "h-[78vh] w-full" : "h-[340px] w-full shadow-2xs"
+        isModal ? "h-[78vh] w-full" : "h-[280px] w-full shadow-2xs sm:h-[340px]"
       }`}
     >
       {/* Top-Left CRS & Expand Controls */}

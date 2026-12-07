@@ -61,32 +61,6 @@ export const TRAIL_PHOTOS: Record<string, TrailPhoto[]> = {
       stage_number: 1,
     },
   ],
-  "huangshan-west-sea-loop": [
-    {
-      src: "/images/trails/huangshan-hero.jpg",
-      alt_en: "Mount Huangshan granite peaks rising above a sea of clouds at sunrise",
-      caption_en: "Granite spires & stone ridge steps above the sea of clouds",
-      caption_zh: "黄山云海日出与石阶步道",
-      location_label: "Bright Summit Ridge · 1,860m",
-      stage_number: 1,
-    },
-    {
-      src: "/images/trails/huangshan-west-sea.jpg",
-      alt_en: "Carved stone staircases clinging to vertical granite cliffs in Huangshan West Sea Grand Canyon",
-      caption_en: "West Sea Grand Canyon stone cliffside trail and Huangshan pines",
-      caption_zh: "西海大峡谷绝壁石阶与奇松景观",
-      location_label: "West Sea Grand Canyon · 1,590m",
-      stage_number: 1,
-    },
-    {
-      src: "/images/trails/huangshan-bright-summit.jpg",
-      alt_en: "Sunrise over sea of clouds viewed from Mount Huangshan stone summit terrace",
-      caption_en: "Sunrise lookout above the sea of clouds near Bright Summit",
-      caption_zh: "光明顶附近石砌观景台云海日出",
-      location_label: "Sunrise Terrace · 1,864m",
-      stage_number: 1,
-    },
-  ],
 };
 
 export function getTrailPhotos(slug: string): TrailPhoto[] {

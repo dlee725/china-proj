@@ -20,8 +20,8 @@ export function SiteFooter() {
             </Link>
             <p className="max-w-sm text-xs leading-relaxed text-[#555D56]">
               Self-guided, legally open mountain hiking guides across China for
-              international hikers—built on audited WGS-84 tracks, offline
-              bilingual cards, and foreigner-ready mountain guesthouses.
+              international hikers—built on audited WGS-84 tracks, stage-by-stage
+              guides, and foreigner-ready mountain guesthouses.
             </p>
           </div>
 
@@ -45,14 +45,6 @@ export function SiteFooter() {
                     className="hover:text-[#2C5601] hover:underline"
                   >
                     Yubeng Village Alpine Trails
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/trails/huangshan-west-sea-loop"
-                    className="hover:text-[#2C5601] hover:underline"
-                  >
-                    Huangshan &amp; West Sea
                   </Link>
                 </li>
               </ul>

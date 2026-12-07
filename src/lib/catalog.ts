@@ -26,13 +26,11 @@ export interface CatalogTrailItem {
 const TRAIL_SEASON_META: Record<string, string> = {
   "tiger-leaping-gorge-high-trail": "Mar–May, Oct–Nov",
   "yubeng-village-meili-basecamp": "May–Jun, Oct–Nov",
-  "huangshan-west-sea-loop": "Apr–Nov (Core All Year)",
 };
 
 const TRAIL_ROUTE_TYPE: Record<string, RouteTypeLabel> = {
   "tiger-leaping-gorge-high-trail": "Point-to-Point",
   "yubeng-village-meili-basecamp": "Basecamp Network",
-  "huangshan-west-sea-loop": "Mountain Loop",
 };
 
 const TRAIL_TAGS: Record<string, string[]> = {
@@ -47,12 +45,6 @@ const TRAIL_TAGS: Record<string, string[]> = {
     "Glacial Lakes",
     "Tibetan Villages",
     "Alpine Forest",
-  ],
-  "huangshan-west-sea-loop": [
-    "Granite Peaks",
-    "Sea of Clouds",
-    "UNESCO Heritage",
-    "Stone Steps",
   ],
 };
 
