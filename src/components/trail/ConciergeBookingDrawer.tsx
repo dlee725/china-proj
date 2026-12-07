@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Lock, ShieldCheck, X } from "lucide-react";
 import type { PublicLodging } from "@/lib/schemas";
 
@@ -51,6 +51,13 @@ export function ConciergeBookingDrawer({
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BookingResult | null>(null);
 
+  useEffect(() => {
+    if (open) {
+      setLodgingId(preselectedLodgingId ?? lodgingOptions[0]?.id ?? "");
+      setError(null);
+    }
+  }, [open, preselectedLodgingId, lodgingOptions]);
+
   if (!open) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -96,19 +103,19 @@ export function ConciergeBookingDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#1C1917]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#1C201C]/50 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Request Concierge Booking"
     >
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#E5E2DC] bg-[#FAF9F6] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-white px-6 py-4">
+      <div className="flex h-full w-full max-w-lg flex-col border-l border-[#E2E4DD] bg-[#F6F6F3] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#E2E4DD] bg-white px-6 py-4">
           <div>
-            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
+            <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#2C5601]">
               <ShieldCheck className="h-3.5 w-3.5" />
               Private Concierge Desk
             </p>
-            <h2 className="text-lg font-extrabold text-[#1C1917]">
+            <h2 className="text-lg font-extrabold text-[#1C201C]">
               Request Concierge Booking
             </h2>
           </div>
@@ -116,7 +123,7 @@ export function ConciergeBookingDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close booking drawer"
-            className="rounded-lg p-1.5 text-[#57534E] hover:bg-[#FAF9F6] hover:text-[#1C1917]"
+            className="rounded-full p-1.5 text-[#555D56] hover:bg-[#F6F6F3] hover:text-[#1C201C]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -124,31 +131,31 @@ export function ConciergeBookingDrawer({
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {result ? (
-            <div className="space-y-4 rounded-2xl border border-[#1B4332]/20 bg-white p-6 shadow-xs">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#1B4332]">
-                <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+            <div className="space-y-4 rounded-2xl border border-[#2C5601]/20 bg-white p-6 shadow-xs">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F2DF] px-3 py-1 text-xs font-bold text-[#2C5601]">
+                <CheckCircle2 className="h-4 w-4 text-[#2C5601]" />
                 Request Logged &amp; Passport Encrypted
               </div>
-              <h3 className="text-xl font-extrabold text-[#1C1917]">
+              <h3 className="text-xl font-extrabold text-[#1C201C]">
                 Reference:{" "}
-                <span className="font-mono text-[#D95D39]">
+                <span className="font-mono text-[#2C5601]">
                   {result.reference_code}
                 </span>
               </h3>
-              <p className="text-sm leading-relaxed text-[#57534E]">
-                Our concierge operator will verify foreign-passport registration in
-                Mandarin and arrange your{" "}
-                <strong className="text-[#1C1917]">
+              <p className="text-sm leading-relaxed text-[#555D56]">
+                Our concierge operator will verify foreign-passport registration
+                in Mandarin and arrange your{" "}
+                <strong className="text-[#1C201C]">
                   {result.fulfillment_channel === "pay_at_property_hold"
                     ? "pay-at-property room hold"
                     : "licensed inbound partner booking"}
                 </strong>
                 .
               </p>
-              <p className="rounded-xl bg-[#FAF9F6] p-3 text-xs text-[#57534E] ring-1 ring-[#E5E2DC]">
-                <Lock className="mr-1 inline h-3.5 w-3.5 text-[#1B4332]" />
+              <p className="rounded-xl bg-[#F6F6F3] p-3 text-xs text-[#555D56] ring-1 ring-[#E2E4DD]">
+                <Lock className="mr-1 inline h-3.5 w-3.5 text-[#2C5601]" />
                 Encrypted passport PII is scheduled for automatic purge on{" "}
-                <strong className="font-mono text-[#1C1917]">
+                <strong className="font-mono text-[#1C201C]">
                   {result.vault_purge_after.slice(0, 10)}
                 </strong>{" "}
                 (14 days post-trip).
@@ -159,39 +166,45 @@ export function ConciergeBookingDrawer({
                   setResult(null);
                   onClose();
                 }}
-                className="w-full rounded-xl bg-[#1B4332] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#143326]"
+                className="w-full rounded-full bg-[#2C5601] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#214201]"
               >
                 Done
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="rounded-xl border border-[#E5E2DC] bg-white p-3.5 text-xs leading-relaxed text-[#57534E]">
-                <strong className="text-[#1C1917]">Compliance &amp; Privacy:</strong>{" "}
+              <div className="rounded-2xl border border-[#E2E4DD] bg-white p-3.5 text-xs leading-relaxed text-[#555D56]">
+                <strong className="text-[#1C201C]">
+                  Compliance &amp; Privacy:
+                </strong>{" "}
                 Fulfillment routes strictly via a{" "}
-                <strong className="text-[#1B4332]">pay-at-property hold</strong> or{" "}
-                <strong className="text-[#1B4332]">licensed inbound partner</strong>.
-                Passport data is AES-256-GCM encrypted and auto-purged 14 days post-trip.
+                <strong className="text-[#2C5601]">pay-at-property hold</strong>{" "}
+                or{" "}
+                <strong className="text-[#2C5601]">
+                  licensed inbound partner
+                </strong>
+                . Passport data is AES-256-GCM encrypted and auto-purged 14 days
+                post-trip.
               </div>
 
-              <div className="rounded-xl border border-[#E5E2DC] bg-white p-4 space-y-3">
+              <div className="space-y-3 rounded-2xl border border-[#E2E4DD] bg-white p-4">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[#57534E]">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[#555D56]">
                     Trail
                   </label>
-                  <p className="mt-0.5 text-sm font-bold text-[#1C1917]">
+                  <p className="mt-0.5 text-sm font-bold text-[#1C201C]">
                     {trailNameEn}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1917]">
+                  <label className="block text-xs font-semibold text-[#1C201C]">
                     Preferred Foreigner-Verified Lodging
                   </label>
                   <select
                     value={lodgingId}
                     onChange={(e) => setLodgingId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                   >
                     {lodgingOptions.map((l) => (
                       <option key={l.id} value={l.id}>
@@ -203,7 +216,7 @@ export function ConciergeBookingDrawer({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Check-In
                     </label>
                     <input
@@ -211,11 +224,11 @@ export function ConciergeBookingDrawer({
                       required
                       value={checkInDate}
                       onChange={(e) => setCheckInDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-xs text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Check-Out
                     </label>
                     <input
@@ -223,14 +236,14 @@ export function ConciergeBookingDrawer({
                       required
                       value={checkOutDate}
                       onChange={(e) => setCheckOutDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-xs text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Party Size
                     </label>
                     <input
@@ -240,11 +253,11 @@ export function ConciergeBookingDrawer({
                       required
                       value={partySize}
                       onChange={(e) => setPartySize(Number(e.target.value))}
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Fulfillment Mode
                     </label>
                     <select
@@ -256,7 +269,7 @@ export function ConciergeBookingDrawer({
                             | "licensed_partner",
                         )
                       }
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-xs font-semibold"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-xs font-semibold text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     >
                       <option value="pay_at_property_hold">
                         Pay-at-Property Hold
@@ -269,7 +282,7 @@ export function ConciergeBookingDrawer({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1917]">
+                  <label className="block text-xs font-semibold text-[#1C201C]">
                     Room Preferences
                   </label>
                   <input
@@ -277,12 +290,12 @@ export function ConciergeBookingDrawer({
                     required
                     value={roomPreferences}
                     onChange={(e) => setRoomPreferences(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#1C1917]">
+                  <label className="block text-xs font-semibold text-[#1C201C]">
                     Special Requests / Allergies (Optional)
                   </label>
                   <input
@@ -290,20 +303,20 @@ export function ConciergeBookingDrawer({
                     value={specialRequests}
                     onChange={(e) => setSpecialRequests(e.target.value)}
                     placeholder="e.g., Late arrival ~18:30, peanut allergy"
-                    className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                   />
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#E5E2DC] bg-white p-4 space-y-3">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
+              <div className="space-y-3 rounded-2xl border border-[#E2E4DD] bg-white p-4">
+                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2C5601]">
                   <Lock className="h-3.5 w-3.5" />
                   Encrypted Traveler Vault (Police Registration)
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2">
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Full Name (As on Passport)
                     </label>
                     <input
@@ -312,11 +325,11 @@ export function ConciergeBookingDrawer({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="JANE DOE"
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Passport Number
                     </label>
                     <input
@@ -325,11 +338,11 @@ export function ConciergeBookingDrawer({
                       value={passportNumber}
                       onChange={(e) => setPassportNumber(e.target.value)}
                       placeholder="A12345678"
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Nationality (ISO-2)
                     </label>
                     <input
@@ -341,11 +354,11 @@ export function ConciergeBookingDrawer({
                         setNationality(e.target.value.toUpperCase())
                       }
                       placeholder="US"
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-sm uppercase"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-sm uppercase text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Passport Expiry
                     </label>
                     <input
@@ -353,11 +366,11 @@ export function ConciergeBookingDrawer({
                       required
                       value={passportExpiry}
                       onChange={(e) => setPassportExpiry(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 font-mono text-xs"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 font-mono text-xs text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#1C1917]">
+                    <label className="block text-xs font-semibold text-[#1C201C]">
                       Contact Email
                     </label>
                     <input
@@ -366,14 +379,14 @@ export function ConciergeBookingDrawer({
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="hiker@example.com"
-                      className="mt-1 w-full rounded-xl border border-[#E5E2DC] bg-[#FAF9F6] px-3 py-2 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#D1D5CB] bg-[#F6F6F3] px-3 py-2 text-sm text-[#1C201C] focus:border-[#2C5601] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2C5601]/15"
                     />
                   </div>
                 </div>
               </div>
 
               {error && (
-                <p className="rounded-xl bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700">
+                <p className="rounded-xl bg-red-50 px-3.5 py-2 text-xs font-medium text-[#B82929]">
                   {error}
                 </p>
               )}
@@ -381,7 +394,7 @@ export function ConciergeBookingDrawer({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-[#D95D39] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#C14B29] disabled:opacity-50"
+                className="w-full rounded-full bg-[#2C5601] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#214201] disabled:opacity-50"
               >
                 {submitting
                   ? "Encrypting & Submitting..."

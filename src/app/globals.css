@@ -1,23 +1,30 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-canvas: #faf9f6;
-  --color-surface: #ffffff;
-  --color-border-subtle: #e5e2dc;
-  --color-pine: #1b4332;
-  --color-pine-dark: #143326;
-  --color-terracotta: #d95d39;
-  --color-terracotta-dark: #c14b29;
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
+  --color-canvas: #ffffff;
+  --color-surface: #f6f6f3;
+  --color-surface-hover: #efefe9;
+  --color-border-subtle: #e2e4dd;
+  --color-border-strong: #d1d5cb;
+  --color-forest: #2c5601;
+  --color-forest-dark: #214201;
+  --color-forest-soft: #e9f2df;
+  --color-leaf: #5a8f1d;
+  --color-ink: #1c201c;
+  --color-ink-muted: #555d56;
+  --color-ink-subtle: #737b74;
 
   --font-sans: var(--font-jakarta), var(--font-noto-sc), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background-color: #faf9f6;
-  color: #1c1917;
+  background-color: #ffffff;
+  color: #1c201c;
   font-family: var(--font-sans);
 }
 
@@ -29,16 +36,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle topo contour background utility for editorial hero headers */
-.bg-topo-pattern {
-  background-color: #faf9f6;
-  background-image: radial-gradient(circle at 20% 20%, rgba(27, 67, 50, 0.045) 0%, transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(217, 93, 57, 0.05) 0%, transparent 40%),
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle topographic contour pattern for offline-safe vector maps and editorial panels */
+.bg-topo-contours {
+  background-color: #f3f6ef;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(44, 86, 1, 0.05) 0%, transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(90, 143, 29, 0.06) 0%, transparent 45%),
     repeating-radial-gradient(
-      circle at 80% 10%,
+      circle at 75% 20%,
       transparent 0,
-      transparent 28px,
-      rgba(27, 67, 50, 0.035) 28px,
-      rgba(27, 67, 50, 0.035) 29px
+      transparent 30px,
+      rgba(44, 86, 1, 0.04) 30px,
+      rgba(44, 86, 1, 0.04) 31px
     );
 }
