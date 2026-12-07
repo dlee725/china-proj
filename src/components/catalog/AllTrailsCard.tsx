@@ -29,8 +29,7 @@ export function AllTrailsCard({
   onMouseEnter,
   onMouseLeave,
 }: AllTrailsCardProps) {
-  const { trail, photos, seasonWindow, routeType, hasBlockingAlert, lodgingCount } =
-    item;
+  const { trail, photos, seasonWindow, routeType, hasBlockingAlert } = item;
   const [photoIdx, setPhotoIdx] = useState(0);
 
   const safePhotos = photos.length > 0 ? photos : [{ src: item.heroImage, alt_en: item.heroAlt }];
@@ -178,10 +177,6 @@ export function AllTrailsCard({
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs text-[#737B74]">
           <span>Best: {seasonWindow}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-medium text-[#2C5601]">
-            Passport-Ready Lodging ({lodgingCount})
-          </span>
           {hasBlockingAlert && (
             <>
               <span aria-hidden="true">·</span>

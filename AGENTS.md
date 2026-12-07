@@ -23,6 +23,7 @@ This repository is a self-guided China hiking platform built for international h
 ### 4. Global Hosting Without Mainland ICP Dependencies
 - Application hosting, databases, object storage, authentication, analytics, and map tile providers MUST run on global infrastructure with **zero mainland China ICP filing dependencies**.
 - Do NOT introduce runtime dependencies on mainland-only CDNs, SDKs, or map providers that require an ICP license or enforce GCJ-02 tile offsets (e.g., Baidu Maps or Amap JS SDKs).
+- One-time offline ingestion or downloading of reference media (such as photos linked inside KML/GPX files) into local or global asset storage is permitted, provided the published app serves them from global storage rather than hotlinking mainland URLs at runtime.
 
 ### 5. Strict Prohibition on Closed or Unrestored "Wild" Routes
 - Publishing, indexing, or generating GPX tracks for **closed**, **restricted**, **border/military-permit-violating**, or **unrestored "wild" routes** (e.g., Wild Great Wall / 野长城, closed nature reserve core zones, illegal traverses such as Ao-Tai / 鳌太线) is strictly prohibited.

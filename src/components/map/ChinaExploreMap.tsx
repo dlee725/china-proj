@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
-  Compass,
   Minus,
   Plus,
   RotateCcw,
@@ -181,14 +180,6 @@ export function ChinaExploreMap({
 
   return (
     <div className="relative flex h-full min-h-[400px] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#E8EFE4] shadow-2xs select-none">
-      {/* Top-Left Strict WGS-84 Badge */}
-      <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1C201C] shadow-xs backdrop-blur-sm">
-          <Compass className="h-3.5 w-3.5 text-[#2C5601]" />
-          <span>WGS-84 (EPSG:4326) · Zero GCJ-02 Drift</span>
-        </div>
-      </div>
-
       {/* Top-Right Zoom & Reset Controls */}
       <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
         <div className="flex flex-col overflow-hidden rounded-xl border border-[#D1D5CB] bg-white/95 shadow-sm backdrop-blur-sm">
@@ -224,7 +215,7 @@ export function ChinaExploreMap({
       <svg
         viewBox={`0 0 ${SVG_W} ${SVG_H}`}
         role="img"
-        aria-label="Interactive WGS-84 China Hiking Trail Map"
+        aria-label="Interactive China Hiking Trail Map"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

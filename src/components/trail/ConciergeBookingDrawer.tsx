@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Lock, ShieldCheck, X } from "lucide-react";
+import { CheckCircle2, ShieldCheck, X } from "lucide-react";
 import type { PublicLodging } from "@/lib/schemas";
 
 interface ConciergeBookingDrawerProps {
@@ -134,7 +134,7 @@ export function ConciergeBookingDrawer({
             <div className="space-y-4 rounded-2xl border border-[#2C5601]/20 bg-white p-6 shadow-xs">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F2DF] px-3 py-1 text-xs font-bold text-[#2C5601]">
                 <CheckCircle2 className="h-4 w-4 text-[#2C5601]" />
-                Request Logged &amp; Passport Encrypted
+                Booking Request Received
               </div>
               <h3 className="text-xl font-extrabold text-[#1C201C]">
                 Reference:{" "}
@@ -143,22 +143,14 @@ export function ConciergeBookingDrawer({
                 </span>
               </h3>
               <p className="text-sm leading-relaxed text-[#555D56]">
-                Our concierge operator will verify foreign-passport registration
-                in Mandarin and arrange your{" "}
+                Our concierge operator will confirm availability in Mandarin and
+                arrange your{" "}
                 <strong className="text-[#1C201C]">
                   {result.fulfillment_channel === "pay_at_property_hold"
                     ? "pay-at-property room hold"
                     : "licensed inbound partner booking"}
                 </strong>
                 .
-              </p>
-              <p className="rounded-xl bg-[#F6F6F3] p-3 text-xs text-[#555D56] ring-1 ring-[#E2E4DD]">
-                <Lock className="mr-1 inline h-3.5 w-3.5 text-[#2C5601]" />
-                Encrypted passport PII is scheduled for automatic purge on{" "}
-                <strong className="font-mono text-[#1C201C]">
-                  {result.vault_purge_after.slice(0, 10)}
-                </strong>{" "}
-                (14 days post-trip).
               </p>
               <button
                 type="button"
@@ -174,17 +166,14 @@ export function ConciergeBookingDrawer({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="rounded-2xl border border-[#E2E4DD] bg-white p-3.5 text-xs leading-relaxed text-[#555D56]">
-                <strong className="text-[#1C201C]">
-                  Compliance &amp; Privacy:
-                </strong>{" "}
-                Fulfillment routes strictly via a{" "}
+                <strong className="text-[#1C201C]">Booking Fulfillment:</strong>{" "}
+                Arrangements are handled via a{" "}
                 <strong className="text-[#2C5601]">pay-at-property hold</strong>{" "}
                 or{" "}
                 <strong className="text-[#2C5601]">
                   licensed inbound partner
                 </strong>
-                . Passport data is AES-256-GCM encrypted and auto-purged 14 days
-                post-trip.
+                .
               </div>
 
               <div className="space-y-3 rounded-2xl border border-[#E2E4DD] bg-white p-4">
@@ -199,7 +188,7 @@ export function ConciergeBookingDrawer({
 
                 <div>
                   <label className="block text-xs font-semibold text-[#1C201C]">
-                    Preferred Foreigner-Verified Lodging
+                    Preferred Mountain Stay
                   </label>
                   <select
                     value={lodgingId}
@@ -309,9 +298,8 @@ export function ConciergeBookingDrawer({
               </div>
 
               <div className="space-y-3 rounded-2xl border border-[#E2E4DD] bg-white p-4">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#2C5601]">
-                  <Lock className="h-3.5 w-3.5" />
-                  Encrypted Traveler Vault (Police Registration)
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#2C5601]">
+                  Traveler Details
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -397,7 +385,7 @@ export function ConciergeBookingDrawer({
                 className="w-full rounded-full bg-[#2C5601] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#214201] disabled:opacity-50"
               >
                 {submitting
-                  ? "Encrypting & Submitting..."
+                  ? "Submitting..."
                   : "Submit Concierge Request"}
               </button>
             </form>

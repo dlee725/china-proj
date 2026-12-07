@@ -4,24 +4,19 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  BedDouble,
   CheckCircle2,
   ChevronRight,
   Clock,
-  Copy,
   Download,
   Heart,
   MapPin,
-  Maximize2,
-  MessageSquare,
   Mountain,
   Route,
   Share2,
   ShieldCheck,
   TrendingUp,
-  X,
 } from "lucide-react";
-import type { BilingualCard, Poi, PublicTrailDetail } from "@/lib/schemas";
+import type { Poi, PublicTrailDetail } from "@/lib/schemas";
 import { getTrailPhotos } from "@/lib/trail-photos";
 import {
   buildGpxXml,
@@ -38,17 +33,13 @@ import { Toast } from "@/components/ui/Toast";
 
 interface TrailExplorerClientProps {
   detail: PublicTrailDetail;
-  bilingualCards?: BilingualCard[];
 }
 
 function formatPoiCategory(cat: Poi["category"]): string {
   return cat.replaceAll("_", " ");
 }
 
-export function TrailExplorerClient({
-  detail,
-  bilingualCards = [],
-}: TrailExplorerClientProps) {
+export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
   const { trail, stages, lodging, pois, permits_and_alerts } = detail;
   const photos = getTrailPhotos(trail.slug);
   const difficulty = getDifficultyMeta(trail.difficulty);
@@ -66,9 +57,6 @@ export function TrailExplorerClient({
     null,
   );
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
-  const [fullscreenCard, setFullscreenCard] = useState<BilingualCard | null>(
-    null,
-  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const sortedStages = useMemo(
@@ -132,18 +120,9 @@ export function TrailExplorerClient({
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast(`Downloaded ${trail.slug}-wgs84.gpx (EPSG:4326)`);
+      showToast(`Downloaded ${trail.slug}.gpx`);
     } catch {
       showToast("GPX export unavailable for unpublished or closed routes");
-    }
-  };
-
-  const handleCopyCardZh = async (card: BilingualCard) => {
-    try {
-      await navigator.clipboard.writeText(card.phrase_zh);
-      showToast("Copied Simplified Chinese card phrase");
-    } catch {
-      showToast("Select text to copy phrase");
     }
   };
 
@@ -213,8 +192,7 @@ export function TrailExplorerClient({
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#2C5601]" />
                 {trail.route_status === "open"
                   ? "Verified Open"
-                  : "Seasonal Open"}{" "}
-                · WGS-84
+                  : "Seasonal Open"}
               </span>
             </div>
 
@@ -244,15 +222,6 @@ export function TrailExplorerClient({
             { href: "#overview", label: "Overview" },
             { href: "#stages", label: `Stages (${sortedStages.length})` },
             { href: "#waypoints", label: `Waypoints (${pois.length})` },
-            { href: "#lodging", label: `Lodging (${lodging.length})` },
-            ...(bilingualCards.length > 0
-              ? [
-                  {
-                    href: "#cards",
-                    label: `Show-to-Local Cards (${bilingualCards.length})`,
-                  },
-                ]
-              : []),
           ].map((tab) => (
             <a
               key={tab.href}
@@ -619,153 +588,6 @@ export function TrailExplorerClient({
               </div>
             </section>
           )}
-
-          {/* Verified Foreigner Lodging */}
-          <section id="lodging" className="scroll-mt-24 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-extrabold tracking-tight text-[#1C201C]">
-                  Verified Foreigner-Ready Lodging
-                </h2>
-                <p className="text-xs text-[#555D56]">
-                  Explicitly verified for international passport registration
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#E9F2DF] px-3 py-1 text-xs font-bold text-[#2C5601]">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Concierge Hold &amp; Licensed Partner
-              </span>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {lodging.map((lodge) => (
-                <article
-                  key={lodge.id}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E2E4DD] bg-white p-5"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-base font-bold text-[#1C201C]">
-                          {lodge.name_en}
-                        </h3>
-                        <p className="font-cjk text-xs font-medium text-[#555D56]">
-                          {lodge.name_zh}
-                        </p>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#E9F2DF] px-2.5 py-0.5 text-[11px] font-bold text-[#2C5601]">
-                        <BedDouble className="h-3.5 w-3.5" />
-                        {lodge.accepts_foreigners
-                          ? "Passport Verified"
-                          : "Verify Required"}
-                      </span>
-                    </div>
-
-                    <p className="mt-2 text-xs text-[#737B74]">
-                      {lodge.address_en} ·{" "}
-                      <span className="capitalize">{lodge.price_tier}</span>{" "}
-                      tier
-                    </p>
-
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#555D56]">
-                      {lodge.notes_en}
-                    </p>
-                    <p className="mt-2 rounded-xl bg-[#F6F6F3] px-3 py-2 text-[11px] text-[#555D56]">
-                      {lodge.public_booking_note}
-                    </p>
-                    <p className="mt-2 font-mono text-[10px] text-[#737B74]">
-                      Passport policy verified{" "}
-                      {lodge.accepts_foreigners_verified_at.slice(0, 10)}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openConciergeFor(lodge.id)}
-                    className="mt-4 w-full rounded-full bg-[#2C5601] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#214201]"
-                  >
-                    Request Concierge Hold at {lodge.name_en}
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          {/* Offline Show-to-Local Bilingual Cards */}
-          {bilingualCards.length > 0 && (
-            <section id="cards" className="scroll-mt-24 space-y-4">
-              <div>
-                <h2 className="text-xl font-extrabold tracking-tight text-[#1C201C]">
-                  Offline Show-to-Local Bilingual Cards
-                </h2>
-                <p className="text-xs text-[#555D56]">
-                  Tap &ldquo;Show Fullscreen&rdquo; at bus stops, ticket gates,
-                  or village inns for high-contrast local communication.
-                </p>
-              </div>
-
-              <div className="grid gap-4">
-                {bilingualCards.map((card) => (
-                  <article
-                    key={card.id}
-                    className="rounded-2xl border border-[#E2E4DD] bg-white p-5"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EFEFE9] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#555D56]">
-                        <MessageSquare className="h-3 w-3 text-[#2C5601]" />
-                        {card.context_category.replaceAll("_", " ")}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyCardZh(card)}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#D1D5CB] bg-white px-3 py-1 text-[11px] font-semibold text-[#1C201C] transition hover:bg-[#F6F6F3]"
-                        >
-                          <Copy className="h-3 w-3" />
-                          <span>Copy Chinese</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setFullscreenCard(card)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#2C5601] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#214201]"
-                        >
-                          <Maximize2 className="h-3 w-3" />
-                          <span>Show Fullscreen</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <h3 className="mt-2.5 text-sm font-bold text-[#1C201C]">
-                      {card.title_en}{" "}
-                      <span className="font-cjk font-medium text-[#555D56]">
-                        · {card.title_zh}
-                      </span>
-                    </h3>
-
-                    <div className="mt-3 rounded-xl bg-[#F6F6F3] p-4">
-                      <p className="font-cjk text-lg font-bold leading-snug text-[#1C201C]">
-                        {card.phrase_zh}
-                      </p>
-                      {card.pinyin && (
-                        <p className="mt-1.5 text-xs italic text-[#555D56]">
-                          {card.pinyin}
-                        </p>
-                      )}
-                      <p className="mt-2 text-xs text-[#555D56]">
-                        {card.phrase_en}
-                      </p>
-                    </div>
-
-                    {card.usage_note_en && (
-                      <p className="mt-2 text-[11px] text-[#737B74]">
-                        Tip: {card.usage_note_en}
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
 
         {/* Right Sticky AllTrails Sidebar */}
@@ -775,53 +597,40 @@ export function TrailExplorerClient({
             trail={trail}
             stages={sortedStages}
             pois={pois}
-            lodging={lodging}
             hoveredPoint={hoveredElevPoint}
             selectedStageNumber={selectedStageNumber}
             selectedPoiId={selectedPoiId}
             onSelectPoi={setSelectedPoiId}
           />
 
-          {/* Concierge Booking Card */}
+          {/* Local Booking Support Card */}
           <div className="rounded-2xl border border-[#E2E4DD] bg-white p-5 shadow-2xs">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2C5601]">
               <ShieldCheck className="h-4 w-4" />
-              <span>Private Concierge Desk</span>
+              <span>Local Booking Support</span>
             </div>
             <h3 className="mt-1.5 text-base font-extrabold text-[#1C201C]">
-              Reserve Passport-Verified Stays
+              We Help You Book Stays &amp; Shuttles
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#555D56]">
-              Our bilingual operators confirm foreigner police registration in
-              Mandarin via{" "}
-              <strong className="text-[#1C201C]">pay-at-property holds</strong>{" "}
-              or{" "}
-              <strong className="text-[#1C201C]">
-                licensed inbound partners
-              </strong>
-              .
+              We arrange mountain guesthouses, trailhead shuttles, and luggage
+              transfers for your hike.
             </p>
             <button
               type="button"
               onClick={() => openConciergeFor(lodging[0]?.id ?? null)}
               className="mt-4 w-full rounded-full bg-[#2C5601] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#214201]"
             >
-              Request Concierge Booking
+              Request Booking Help
             </button>
           </div>
 
           {/* Trail Quick Specs & GPX Card */}
           <div className="rounded-2xl border border-[#E2E4DD] bg-[#F6F6F3] p-5 text-xs">
             <h3 className="font-bold uppercase tracking-wider text-[#1C201C]">
-              GPS &amp; Audit Specs
+              Trail Audit &amp; GPX
             </h3>
             <dl className="mt-3 space-y-2 text-[#555D56]">
-              <div className="flex justify-between gap-2">
-                <dt>Coordinate System</dt>
-                <dd className="font-mono font-bold text-[#1C201C]">
-                  WGS-84 ({trail.crs})
-                </dd>
-              </div>
               <div className="flex justify-between gap-2">
                 <dt>Legal Access</dt>
                 <dd className="font-semibold capitalize text-[#2C5601]">
@@ -848,76 +657,6 @@ export function TrailExplorerClient({
           </div>
         </aside>
       </div>
-
-      {/* Show-to-Local Fullscreen Bilingual Card Modal */}
-      {fullscreenCard && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Show-to-local card: ${fullscreenCard.title_en}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-            <div className="flex items-center justify-between gap-3">
-              <span className="rounded-full bg-[#E9F2DF] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#2C5601]">
-                {fullscreenCard.context_category.replaceAll("_", " ")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setFullscreenCard(null)}
-                aria-label="Close show-to-local modal"
-                className="rounded-full border border-[#E2E4DD] p-2 text-[#1C201C] hover:bg-[#F6F6F3]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-[#737B74]">
-              Please show screen to local staff · 请向工作人员出示
-            </p>
-            <h3 className="mt-1 text-lg font-extrabold text-[#1C201C]">
-              {fullscreenCard.title_en} ·{" "}
-              <span className="font-cjk font-semibold text-[#555D56]">
-                {fullscreenCard.title_zh}
-              </span>
-            </h3>
-
-            <div className="mt-5 rounded-2xl border-2 border-[#2C5601]/30 bg-[#F6F6F3] p-6">
-              <p className="font-cjk text-2xl font-extrabold leading-relaxed text-[#1C201C] sm:text-3xl">
-                {fullscreenCard.phrase_zh}
-              </p>
-              {fullscreenCard.pinyin && (
-                <p className="mt-3 text-sm italic text-[#555D56]">
-                  {fullscreenCard.pinyin}
-                </p>
-              )}
-            </div>
-
-            <p className="mt-4 text-sm leading-relaxed text-[#555D56]">
-              <strong className="text-[#1C201C]">Meaning:</strong>{" "}
-              {fullscreenCard.phrase_en}
-            </p>
-
-            <div className="mt-6 flex flex-wrap justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => handleCopyCardZh(fullscreenCard)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2 text-xs font-bold text-[#1C201C] hover:bg-[#F6F6F3]"
-              >
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy Chinese</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setFullscreenCard(null)}
-                className="rounded-full bg-[#2C5601] px-5 py-2 text-xs font-bold text-white hover:bg-[#214201]"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <ConciergeBookingDrawer
         open={drawerOpen}

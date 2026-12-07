@@ -135,14 +135,14 @@ function createInitialState(): ConciergeStoreState {
 }
 
 const globalForStore = globalThis as unknown as {
-  __ctcConciergeStoreV2?: ConciergeStoreState;
+  __ctcConciergeStoreV5?: ConciergeStoreState;
 };
 
 function getStore(): ConciergeStoreState {
-  if (!globalForStore.__ctcConciergeStoreV2) {
-    globalForStore.__ctcConciergeStoreV2 = createInitialState();
+  if (!globalForStore.__ctcConciergeStoreV5) {
+    globalForStore.__ctcConciergeStoreV5 = createInitialState();
   }
-  return globalForStore.__ctcConciergeStoreV2;
+  return globalForStore.__ctcConciergeStoreV5;
 }
 
 /**

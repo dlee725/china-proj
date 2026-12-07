@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Copy,
   Inbox,
-  Lock,
   LogOut,
   MessageSquareText,
   Plus,
@@ -280,9 +279,8 @@ export function ConciergeDashboard({
             Concierge CRM Sign-In
           </h1>
           <p className="mt-1.5 text-xs leading-relaxed text-[#555D56]">
-            Protected by server-side authentication &amp; Postgres RLS isolation.
-            Vendor WeChat IDs, net rates, and encrypted traveler vaults are never
-            exposed on public routes.
+            Sign in with your operator token to manage booking requests and
+            private vendor contacts.
           </p>
           {isDevMode && (
             <p className="mt-3 rounded-xl bg-[#F6F6F3] p-2.5 font-mono text-xs text-[#2C5601] ring-1 ring-[#E2E4DD]">
@@ -346,9 +344,8 @@ export function ConciergeDashboard({
       {/* Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E4DD] pb-5">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#2C5601]">
-            <Lock className="h-3.5 w-3.5 text-[#2C5601]" />
-            RLS-Isolated Operator Workspace · Never Public
+          <p className="text-[11px] font-bold uppercase tracking-widest text-[#2C5601]">
+            Operator Workspace
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1C201C]">
             Private Concierge CRM
@@ -512,7 +509,7 @@ export function ConciergeDashboard({
                 <tr>
                   <th className="px-4 py-3">Ref</th>
                   <th className="px-4 py-3">Dates &amp; Room</th>
-                  <th className="px-4 py-3">Encrypted Vault</th>
+                  <th className="px-4 py-3">Traveler</th>
                   <th className="px-4 py-3">Channel / Net</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Action</th>
@@ -550,9 +547,6 @@ export function ConciergeDashboard({
                         <div className="font-mono text-[#1C201C]">
                           {r.vault_summary.nationality} ·{" "}
                           {r.vault_summary.masked_passport}
-                        </div>
-                        <div className="text-[11px] text-[#555D56]">
-                          Purge {r.vault_summary.purge_after.slice(0, 10)}
                         </div>
                       </td>
                       <td className="px-4 py-3 font-mono tabular-nums">
@@ -693,20 +687,13 @@ export function ConciergeDashboard({
               {/* Vault + Status Transitions */}
               <div className="grid gap-4 rounded-2xl border border-[#E2E4DD] bg-white p-4 sm:grid-cols-2">
                 <div className="space-y-1 text-xs">
-                  <p className="inline-flex items-center gap-1 font-bold uppercase tracking-wide text-[#2C5601]">
-                    <Lock className="h-3.5 w-3.5" />
-                    Encrypted Vault Summary
+                  <p className="font-bold uppercase tracking-wide text-[#2C5601]">
+                    Traveler Summary
                   </p>
                   <p className="font-mono text-[#1C201C]">
                     {activeRequest.vault_summary.masked_name} (
                     {activeRequest.vault_summary.nationality}) ·{" "}
                     {activeRequest.vault_summary.masked_passport}
-                  </p>
-                  <p className="text-[#555D56]">
-                    Auto-purge:{" "}
-                    <span className="font-mono font-semibold text-[#1C201C]">
-                      {activeRequest.vault_summary.purge_after.slice(0, 10)}
-                    </span>
                   </p>
                 </div>
 
@@ -769,7 +756,7 @@ export function ConciergeDashboard({
                       1-Click Mandarin WeChat Draft
                     </div>
                     <p className="mt-1 text-[11px] text-[#555D56]">
-                      Pre-fills dates, foreign passport registration check, and
+                      Pre-fills dates, party size, room preferences, and
                       settlement terms.
                     </p>
 

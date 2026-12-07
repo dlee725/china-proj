@@ -7,13 +7,10 @@ import {
   ArrowRight,
   Bookmark,
   Calendar,
-  CheckCircle2,
   Compass,
-  Globe2,
   Map as MapIcon,
   Mountain,
   Search,
-  ShieldCheck,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -103,8 +100,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
         case "canyon":
           return (
             tags.some((t) => t.toLowerCase().includes("canyon")) ||
-            trail.slug.includes("tiger-leaping") ||
-            trail.slug.includes("huangshan")
+            trail.slug.includes("tiger-leaping")
           );
         case "altitude":
           return trail.max_elevation_m >= 2600;
@@ -131,7 +127,6 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
   };
 
   const yunnanCount = items.filter((i) => i.trail.province_en === "Yunnan").length;
-  const anhuiCount = items.filter((i) => i.trail.province_en === "Anhui").length;
 
   return (
     <main className="bg-white">
@@ -152,7 +147,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
             Find your next trail in China
           </h1>
           <p className="mt-3 max-w-2xl text-sm font-medium text-white/90 sm:text-base">
-            Legally open, WGS-84 audited mountain trails with passport-ready stays.
+            Legally open mountain trails across China with stage-by-stage guides and concierge support.
           </p>
 
           {/* Centered AllTrails Pill Search Bar */}
@@ -169,7 +164,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by trail, province, or mountain (e.g. Tiger Leaping, 云南, 黄山)..."
+                placeholder="Search by trail, province, or mountain (e.g. Tiger Leaping, Yubeng, 云南)..."
                 aria-label="Search legally open China trails"
                 className="w-full bg-transparent px-3 py-2 text-sm text-[#1C201C] placeholder:text-[#737B74] focus:outline-none sm:text-base"
               />
@@ -358,7 +353,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
             Explore by province
           </h2>
           <p className="mt-1 text-sm text-[#555D56]">
-            Curated regions with verified scenic ticketing and passport-friendly village lodging.
+            Curated regions with verified scenic ticketing and trailhead logistics.
           </p>
         </div>
 
@@ -391,84 +386,6 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
               </span>
             </div>
           </Link>
-
-          <Link
-            href="/trails?region=Anhui"
-            className="group relative flex min-h-[210px] items-end overflow-hidden rounded-3xl bg-[#1C201C] p-6"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/trails/huangshan-west-sea.jpg"
-              alt="Huangshan granite spires and pine cliffs in Anhui"
-              className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="relative flex w-full items-end justify-between gap-4 text-white">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#A9E36F]">
-                  {anhuiCount} Audited Route · Eastern Granite Highlands
-                </p>
-                <h3 className="mt-1 text-2xl font-extrabold">
-                  Anhui <span className="font-cjk font-semibold text-white/85">安徽省</span>
-                </h3>
-                <p className="mt-1 text-xs text-white/85">
-                  Huangshan Summit Loop &amp; West Sea Grand Canyon Stone Steps
-                </p>
-              </div>
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#1C201C] transition group-hover:bg-[#2C5601] group-hover:text-white">
-                <ArrowRight className="h-4 w-4" />
-              </span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* Why Cloudstep Editorial Strip */}
-      <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6">
-        <div className="rounded-3xl bg-[#F6F6F3] p-6 sm:p-10">
-          <div className="grid gap-6 md:grid-cols-3">
-            <div className="space-y-2">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#E9F2DF] text-[#2C5601]">
-                <Globe2 className="h-5 w-5" />
-              </div>
-              <h3 className="text-base font-bold text-[#1C201C]">
-                Strict WGS-84 (EPSG:4326) Tracks
-              </h3>
-              <p className="text-xs leading-relaxed text-[#555D56]">
-                Every exported GPX track and waypoint is drift-audited in pure
-                WGS-84 so your Garmin, Gaia GPS, or Apple Watch stays accurate—never
-                offset by GCJ-02 Mars coordinates.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#E9F2DF] text-[#2C5601]">
-                <CheckCircle2 className="h-5 w-5" />
-              </div>
-              <h3 className="text-base font-bold text-[#1C201C]">
-                100% Legally Open Routes
-              </h3>
-              <p className="text-xs leading-relaxed text-[#555D56]">
-                Zero wild or closed traverses. Every trail includes verified
-                permit rules, seasonal closure advisories, and clear exit
-                logistics in English and Simplified Chinese.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#E9F2DF] text-[#2C5601]">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <h3 className="text-base font-bold text-[#1C201C]">
-                Passport-Ready Stays &amp; Bilingual Cards
-              </h3>
-              <p className="text-xs leading-relaxed text-[#555D56]">
-                Offline show-to-local Mandarin cards ease luggage transfers and
-                bus hubs, while our private concierge desk verifies foreign
-                passport check-in at mountain guesthouses.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 

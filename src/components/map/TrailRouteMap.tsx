@@ -1,40 +1,34 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { Camera, Layers, Loader2, Maximize2, Minimize2, X } from "lucide-react";
+import type { Poi, Stage, Trail } from "@/lib/schemas";
+import type { ElevationProfilePoint } from "@/lib/geo/trail-utils";
+import type { OsmPoi } from "@/app/api/osm/nearby/route";
 import {
-  BedDouble,
-  Compass,
-  Maximize2,
-  Minimize2,
-  Minus,
-  Plus,
-  RotateCcw,
-  X,
-} from "lucide-react";
-import type { Poi, PublicLodging, Stage, Trail } from "@/lib/schemas";
-import {
-  formatWgs84Coords,
-  haversineKm,
-  type ElevationProfilePoint,
-} from "@/lib/geo/trail-utils";
+  getTrailPhotoHotspots,
+  type TrailPhotoHotspot,
+} from "@/lib/trail-photo-hotspots";
 
 interface TrailRouteMapProps {
   trail: Trail;
   stages: Stage[];
   pois: Poi[];
-  lodging: PublicLodging[];
   hoveredPoint: ElevationProfilePoint | null;
   selectedStageNumber: number | null;
   selectedPoiId: string | null;
   onSelectPoi?: (poiId: string | null) => void;
 }
 
-type SelectedMarker =
-  | { kind: "poi"; poi: Poi }
-  | { kind: "lodging"; lodge: PublicLodging };
-
-const SVG_W = 560;
-const SVG_H = 400;
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
 
 function poiCategoryColor(category: Poi["category"]): string {
   switch (category) {
@@ -51,180 +45,471 @@ function poiCategoryColor(category: Poi["category"]): string {
   }
 }
 
-export function TrailRouteMap({
+function OsmMapCanvas({
   trail,
   stages,
   pois,
-  lodging,
+  osmPois,
+  photoHotspots,
+  showWaypoints,
+  showOsmPois,
+  showPhotos,
   hoveredPoint,
   selectedStageNumber,
   selectedPoiId,
   onSelectPoi,
-}: TrailRouteMapProps) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [showWaypoints, setShowWaypoints] = useState(true);
-  const [showLodging, setShowLodging] = useState(true);
-  const [expanded, setExpanded] = useState(false);
-  const [selectedMarker, setSelectedMarker] = useState<SelectedMarker | null>(
-    null,
-  );
-  const [isDragging, setIsDragging] = useState(false);
-
-  const dragOriginRef = useRef<{
-    x: number;
-    y: number;
-    panX: number;
-    panY: number;
-  } | null>(null);
+  onOpenPhoto,
+  heightClass,
+}: {
+  trail: Trail;
+  stages: Stage[];
+  pois: Poi[];
+  osmPois: OsmPoi[];
+  photoHotspots: TrailPhotoHotspot[];
+  showWaypoints: boolean;
+  showOsmPois: boolean;
+  showPhotos: boolean;
+  hoveredPoint: ElevationProfilePoint | null;
+  selectedStageNumber: number | null;
+  selectedPoiId: string | null;
+  onSelectPoi?: (poiId: string | null) => void;
+  onOpenPhoto?: (photo: TrailPhotoHotspot) => void;
+  heightClass: string;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const poiMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const osmMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const photoMarkersRef = useRef<maplibregl.Marker[]>([]);
+  const hoverMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   const sortedStages = useMemo(
     () => [...stages].sort((a, b) => a.stage_number - b.stage_number),
     [stages],
   );
 
-  // Sync externally selected POI into map focus card
-  const activeSelection = useMemo<SelectedMarker | null>(() => {
-    if (selectedMarker) return selectedMarker;
-    if (selectedPoiId) {
-      const found = pois.find((p) => p.id === selectedPoiId);
-      if (found) return { kind: "poi", poi: found };
-    }
-    return null;
-  }, [pois, selectedMarker, selectedPoiId]);
+  const stageFeatures = useMemo(
+    () => ({
+      type: "FeatureCollection" as const,
+      features: sortedStages.map((stage) => ({
+        type: "Feature" as const,
+        properties: {
+          stage_number: stage.stage_number,
+          name_en: stage.name_en,
+          color:
+            selectedStageNumber === null
+              ? stage.stage_number === 1
+                ? "#2C5601"
+                : "#D95D39"
+              : selectedStageNumber === stage.stage_number
+                ? "#D95D39"
+                : "#9CA3AF",
+        },
+        geometry: {
+          type: "LineString" as const,
+          coordinates: stage.track_geom.coordinates.map(([lng, lat]) => [
+            lng,
+            lat,
+          ]),
+        },
+      })),
+    }),
+    [selectedStageNumber, sortedStages],
+  );
 
-  const projection = useMemo(() => {
-    const allCoords: [number, number][] = [
-      ...trail.overview_geom.coordinates.map(
+  // Initialize OpenStreetMap MapLibre instance
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
+    const allCoords = sortedStages.flatMap((s) =>
+      s.track_geom.coordinates.map(
         ([lng, lat]) => [lng, lat] as [number, number],
       ),
-      ...sortedStages.flatMap((s) =>
-        s.track_geom.coordinates.map(
-          ([lng, lat]) => [lng, lat] as [number, number],
-        ),
-      ),
-      ...pois.map((p) => p.location.coordinates),
-      ...lodging.map((l) => l.location.coordinates),
-    ];
-
-    let minLng = Infinity;
-    let maxLng = -Infinity;
-    let minLat = Infinity;
-    let maxLat = -Infinity;
-    for (const [lng, lat] of allCoords) {
-      if (lng < minLng) minLng = lng;
-      if (lng > maxLng) maxLng = lng;
-      if (lat < minLat) minLat = lat;
-      if (lat > maxLat) maxLat = lat;
-    }
-
-    if (!Number.isFinite(minLng)) {
-      minLng = 100.0;
-      maxLng = 100.2;
-      minLat = 27.1;
-      maxLat = 27.3;
-    }
-
-    const midLng = (minLng + maxLng) / 2;
-    const midLat = (minLat + maxLat) / 2;
-    const cosLat = Math.cos((midLat * Math.PI) / 180);
-
-    const spanLng = Math.max(0.012, (maxLng - minLng) * cosLat);
-    const spanLat = Math.max(0.012, maxLat - minLat);
-
-    const padX = 72;
-    const padY = 66;
-    const scale = Math.min(
-      (SVG_W - padX * 2) / spanLng,
-      (SVG_H - padY * 2) / spanLat,
     );
+    const fallbackCenter = (trail.overview_geom.coordinates[0] ?? [
+      100.11, 27.21,
+    ]) as [number, number];
+    const center =
+      allCoords[Math.floor(allCoords.length / 2)] ?? fallbackCenter;
 
-    const project = (lng: number, lat: number): [number, number] => {
-      const x = SVG_W / 2 + (lng - midLng) * cosLat * scale;
-      const y = SVG_H / 2 - (lat - midLat) * scale;
-      return [x, y];
-    };
-
-    const unprojectX = (dxPixels: number) => dxPixels / (cosLat * scale);
-    const scaleBarKmRaw = haversineKm(
-      [midLng, midLat],
-      [midLng + unprojectX(100 / zoom), midLat],
-    );
-    const scaleBarLabel =
-      scaleBarKmRaw >= 1
-        ? `${scaleBarKmRaw.toFixed(1)} km`
-        : `${Math.round(scaleBarKmRaw * 1000)} m`;
-
-    return {
-      project,
-      minLng,
-      maxLng,
-      minLat,
-      maxLat,
-      scaleBarLabel,
-    };
-  }, [lodging, pois, sortedStages, trail.overview_geom.coordinates, zoom]);
-
-  const startCoord = sortedStages[0]?.track_geom.coordinates[0] ??
-    trail.overview_geom.coordinates[0];
-  const lastStage = sortedStages[sortedStages.length - 1];
-  const endCoord =
-    lastStage?.track_geom.coordinates[
-      lastStage.track_geom.coordinates.length - 1
-    ] ??
-    trail.overview_geom.coordinates[
-      trail.overview_geom.coordinates.length - 1
-    ];
-
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if ((e.target as HTMLElement).closest("[data-route-marker='true']")) return;
-    setIsDragging(true);
-    dragOriginRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
-    };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDragging || !dragOriginRef.current) return;
-    const dx = e.clientX - dragOriginRef.current.x;
-    const dy = e.clientY - dragOriginRef.current.y;
-    setPan({
-      x: Math.max(-220, Math.min(220, dragOriginRef.current.panX + dx)),
-      y: Math.max(-160, Math.min(160, dragOriginRef.current.panY + dy)),
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: {
+        version: 8,
+        sources: {
+          topo: {
+            type: "raster",
+            tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            attribution:
+              "&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-BY-SA)",
+          },
+          osm: {
+            type: "raster",
+            tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            attribution: "&copy; OpenStreetMap contributors",
+          },
+        },
+        layers: [
+          {
+            id: "base-topo",
+            type: "raster",
+            source: "topo",
+            layout: { visibility: "visible" },
+          },
+          {
+            id: "base-osm",
+            type: "raster",
+            source: "osm",
+            layout: { visibility: "none" },
+          },
+        ],
+      },
+      center,
+      zoom: 12,
     });
+
+    map.addControl(new maplibregl.NavigationControl(), "bottom-right");
+
+    map.on("load", () => {
+      map.addSource("trail-stages", {
+        type: "geojson",
+        data: stageFeatures,
+      });
+
+      map.addLayer({
+        id: "trail-stages-outline",
+        type: "line",
+        source: "trail-stages",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#FFFFFF",
+          "line-width": 7,
+          "line-opacity": 0.92,
+        },
+      });
+
+      map.addLayer({
+        id: "trail-stages-line",
+        type: "line",
+        source: "trail-stages",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": 4.2,
+        },
+      });
+
+      if (allCoords.length >= 2) {
+        const bounds = allCoords.reduce(
+          (b, coord) => b.extend(coord),
+          new maplibregl.LngLatBounds(allCoords[0], allCoords[0]),
+        );
+        map.fitBounds(bounds, { padding: 48, duration: 0 });
+      }
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      poiMarkersRef.current.forEach((m) => m.remove());
+      poiMarkersRef.current = [];
+      osmMarkersRef.current.forEach((m) => m.remove());
+      osmMarkersRef.current = [];
+      photoMarkersRef.current.forEach((m) => m.remove());
+      photoMarkersRef.current = [];
+      hoverMarkerRef.current?.remove();
+      hoverMarkerRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trail.id]);
+
+  // Update stage highlight & zoom when selectedStageNumber changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const src = map.getSource("trail-stages") as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (src) {
+      src.setData(stageFeatures);
+    }
+
+    const targetStages =
+      selectedStageNumber === null
+        ? sortedStages
+        : sortedStages.filter((s) => s.stage_number === selectedStageNumber);
+    const coords = targetStages.flatMap((s) =>
+      s.track_geom.coordinates.map(
+        ([lng, lat]) => [lng, lat] as [number, number],
+      ),
+    );
+    if (coords.length >= 2) {
+      const bounds = coords.reduce(
+        (b, coord) => b.extend(coord),
+        new maplibregl.LngLatBounds(coords[0], coords[0]),
+      );
+      map.fitBounds(bounds, { padding: 54, duration: 650 });
+    }
+  }, [selectedStageNumber, sortedStages, stageFeatures]);
+
+  // Sync elevation hover dot on OpenStreetMap
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!hoveredPoint) {
+      hoverMarkerRef.current?.remove();
+      hoverMarkerRef.current = null;
+      return;
+    }
+
+    if (!hoverMarkerRef.current) {
+      const el = document.createElement("div");
+      el.style.width = "16px";
+      el.style.height = "16px";
+      el.style.borderRadius = "9999px";
+      el.style.backgroundColor = "#5A8F1D";
+      el.style.border = "3px solid #FFFFFF";
+      el.style.boxShadow = "0 0 0 5px rgba(90, 143, 29, 0.3)";
+      hoverMarkerRef.current = new maplibregl.Marker({ element: el })
+        .setLngLat([hoveredPoint.lng, hoveredPoint.lat])
+        .addTo(map);
+    } else {
+      hoverMarkerRef.current.setLngLat([hoveredPoint.lng, hoveredPoint.lat]);
+    }
+  }, [hoveredPoint]);
+
+  // Render curated trail POI markers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    poiMarkersRef.current.forEach((m) => m.remove());
+    poiMarkersRef.current = [];
+
+    if (!showWaypoints) return;
+
+    for (const poi of pois) {
+      const [lng, lat] = poi.location.coordinates;
+      const color = poiCategoryColor(poi.category);
+      const isSelected = selectedPoiId === poi.id;
+
+      const popup = new maplibregl.Popup({ offset: 18 }).setHTML(
+        `<div style="font-family:system-ui,sans-serif;max-width:230px;padding:2px;">
+          <div style="font-size:10px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.04em;">${escapeHtml(poi.category.replaceAll("_", " "))}${poi.elevation_m !== null ? ` · ${poi.elevation_m}m` : ""}</div>
+          <div style="font-weight:700;margin-top:2px;color:#1C201C;">${escapeHtml(poi.name_en)}</div>
+          <div style="font-size:12px;color:#555D56;">${escapeHtml(poi.name_zh)}</div>
+          <div style="font-size:11px;color:#555D56;margin-top:4px;line-height:1.4;">${escapeHtml(poi.notes_en)}</div>
+        </div>`,
+      );
+
+      const marker = new maplibregl.Marker({
+        color: isSelected ? "#1C201C" : color,
+      })
+        .setLngLat([lng, lat])
+        .setPopup(popup)
+        .addTo(map);
+
+      marker.getElement().addEventListener("click", () => {
+        onSelectPoi?.(poi.id);
+      });
+
+      if (isSelected) {
+        marker.togglePopup();
+        map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 13.5), duration: 500 });
+      }
+
+      poiMarkersRef.current.push(marker);
+    }
+  }, [onSelectPoi, pois, selectedPoiId, showWaypoints]);
+
+  // Render live OpenStreetMap Overpass POIs
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    osmMarkersRef.current.forEach((m) => m.remove());
+    osmMarkersRef.current = [];
+
+    if (!showOsmPois) return;
+
+    for (const item of osmPois) {
+      const el = document.createElement("div");
+      el.style.width = "11px";
+      el.style.height = "11px";
+      el.style.borderRadius = "9999px";
+      el.style.backgroundColor = "#0284C7";
+      el.style.border = "2px solid #FFFFFF";
+      el.style.boxShadow = "0 1px 4px rgba(0,0,0,0.35)";
+      el.style.cursor = "pointer";
+
+      const popup = new maplibregl.Popup({ offset: 12 }).setHTML(
+        `<div style="font-family:system-ui,sans-serif;max-width:210px;padding:2px;">
+          <div style="font-size:10px;font-weight:700;color:#0284C7;text-transform:uppercase;">OpenStreetMap · ${escapeHtml(item.category)}</div>
+          <div style="font-weight:700;margin-top:2px;color:#1C201C;">${escapeHtml(item.name)}</div>
+          ${item.elevation ? `<div style="font-size:11px;color:#555D56;margin-top:2px;">Elevation: ${escapeHtml(item.elevation)} m</div>` : ""}
+        </div>`,
+      );
+
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([item.lng, item.lat])
+        .setPopup(popup)
+        .addTo(map);
+      osmMarkersRef.current.push(marker);
+    }
+  }, [osmPois, showOsmPois]);
+
+  // Render geolocated photo hotspot markers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    photoMarkersRef.current.forEach((m) => m.remove());
+    photoMarkersRef.current = [];
+
+    if (!showPhotos) return;
+
+    for (const photo of photoHotspots) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.setAttribute("aria-label", photo.caption_en);
+      el.style.width = "26px";
+      el.style.height = "26px";
+      el.style.borderRadius = "9999px";
+      el.style.backgroundColor = "#D95D39";
+      el.style.border = "2.5px solid #FFFFFF";
+      el.style.boxShadow = "0 2px 6px rgba(0,0,0,0.35)";
+      el.style.display = "flex";
+      el.style.alignItems = "center";
+      el.style.justifyContent = "center";
+      el.style.cursor = "pointer";
+      el.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+
+      const popupNode = document.createElement("div");
+      popupNode.style.fontFamily = "system-ui, sans-serif";
+      popupNode.style.width = "210px";
+      popupNode.innerHTML = `
+        <img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption_en)}" style="width:100%;height:125px;object-fit:cover;border-radius:8px;display:block;" />
+        <div style="font-weight:700;font-size:12px;color:#1C201C;margin-top:6px;line-height:1.3;">${escapeHtml(photo.caption_en)}</div>
+        ${photo.ele ? `<div style="font-size:11px;color:#555D56;margin-top:2px;">${Math.round(photo.ele)} m</div>` : ""}
+      `;
+
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.textContent = "View Full Photo";
+      openBtn.style.marginTop = "6px";
+      openBtn.style.width = "100%";
+      openBtn.style.padding = "5px 8px";
+      openBtn.style.borderRadius = "9999px";
+      openBtn.style.border = "none";
+      openBtn.style.backgroundColor = "#2C5601";
+      openBtn.style.color = "#FFFFFF";
+      openBtn.style.fontSize = "11px";
+      openBtn.style.fontWeight = "700";
+      openBtn.style.cursor = "pointer";
+      openBtn.addEventListener("click", () => {
+        onOpenPhoto?.(photo);
+      });
+      popupNode.appendChild(openBtn);
+
+      const popup = new maplibregl.Popup({ offset: 16 }).setDOMContent(popupNode);
+
+      const marker = new maplibregl.Marker({ element: el })
+        .setLngLat([photo.lng, photo.lat])
+        .setPopup(popup)
+        .addTo(map);
+      photoMarkersRef.current.push(marker);
+    }
+  }, [onOpenPhoto, photoHotspots, showPhotos]);
+
+  return <div ref={containerRef} className={heightClass} />;
+}
+
+export function TrailRouteMap({
+  trail,
+  stages,
+  pois,
+  hoveredPoint,
+  selectedStageNumber,
+  selectedPoiId,
+  onSelectPoi,
+}: TrailRouteMapProps) {
+  const [showWaypoints, setShowWaypoints] = useState(true);
+  const [showPhotos, setShowPhotos] = useState(true);
+  const [showOsmPois, setShowOsmPois] = useState(false);
+  const [osmPois, setOsmPois] = useState<OsmPoi[]>([]);
+  const [osmLoading, setOsmLoading] = useState(false);
+  const [osmLoadedOnce, setOsmLoadedOnce] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<TrailPhotoHotspot | null>(
+    null,
+  );
+
+  const photoHotspots = useMemo(
+    () => getTrailPhotoHotspots(trail.slug),
+    [trail.slug],
+  );
+
+  const bbox = useMemo(() => {
+    const coords = stages.flatMap((s) =>
+      s.track_geom.coordinates.map(([lng, lat]) => [lng, lat] as [number, number]),
+    );
+    const lons = coords.map((c) => c[0]);
+    const lats = coords.map((c) => c[1]);
+    const pad = 0.02;
+    return {
+      minLng: Math.min(...lons) - pad,
+      maxLng: Math.max(...lons) + pad,
+      minLat: Math.min(...lats) - pad,
+      maxLat: Math.max(...lats) + pad,
+    };
+  }, [stages]);
+
+  const handleToggleOsmPois = async () => {
+    const next = !showOsmPois;
+    setShowOsmPois(next);
+    if (next && !osmLoadedOnce) {
+      setOsmLoading(true);
+      try {
+        const params = new URLSearchParams({
+          minLat: bbox.minLat.toFixed(5),
+          minLng: bbox.minLng.toFixed(5),
+          maxLat: bbox.maxLat.toFixed(5),
+          maxLng: bbox.maxLng.toFixed(5),
+        });
+        const res = await fetch(`/api/osm/nearby?${params.toString()}`);
+        if (res.ok) {
+          const data = (await res.json()) as { pois?: OsmPoi[] };
+          setOsmPois(data.pois ?? []);
+        }
+      } catch {
+        // Keep graceful empty state if Overpass is temporarily unreachable
+      } finally {
+        setOsmLoading(false);
+        setOsmLoadedOnce(true);
+      }
+    }
   };
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    dragOriginRef.current = null;
-  };
-
-  const resetView = () => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  };
-
-  const transformString = `translate(${SVG_W / 2 + pan.x}, ${SVG_H / 2 + pan.y}) scale(${zoom}) translate(${-SVG_W / 2}, ${-SVG_H / 2})`;
-
-  const renderMapSurface = (isModal: boolean) => (
+  const renderMapContainer = (isModal: boolean) => (
     <div
-      className={`relative flex flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#F2F6EE] select-none ${
-        isModal ? "h-[78vh] w-full" : "h-[340px] w-full shadow-2xs"
+      className={`relative overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#E8EFE4] ${
+        isModal ? "h-[78vh] w-full" : "h-[360px] w-full shadow-2xs"
       }`}
     >
-      {/* Top-Left CRS & Expand Controls */}
+      {/* Top-Left Layer Toggles */}
       <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#D1D5CB] bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#1C201C] shadow-xs backdrop-blur-sm">
-          <Compass className="h-3 w-3 text-[#2C5601]" />
-          EPSG:4326
-        </span>
         <button
           type="button"
           onClick={() => setShowWaypoints((prev) => !prev)}
-          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-xs transition ${
             showWaypoints
               ? "border-[#2C5601] bg-[#2C5601] text-white"
               : "border-[#D1D5CB] bg-white/95 text-[#555D56]"
@@ -232,403 +517,85 @@ export function TrailRouteMap({
         >
           Waypoints ({pois.length})
         </button>
+
+        {photoHotspots.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowPhotos((prev) => !prev)}
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-xs transition ${
+              showPhotos
+                ? "border-[#D95D39] bg-[#D95D39] text-white"
+                : "border-[#D1D5CB] bg-white/95 text-[#1C201C] hover:border-[#D95D39]"
+            }`}
+          >
+            <Camera className="h-3 w-3" />
+            <span>Photos ({photoHotspots.length})</span>
+          </button>
+        )}
+
         <button
           type="button"
-          onClick={() => setShowLodging((prev) => !prev)}
-          className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
-            showLodging
-              ? "border-[#2C5601] bg-[#2C5601] text-white"
-              : "border-[#D1D5CB] bg-white/95 text-[#555D56]"
+          onClick={() => void handleToggleOsmPois()}
+          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold shadow-xs transition ${
+            showOsmPois
+              ? "border-[#0284C7] bg-[#0284C7] text-white"
+              : "border-[#D1D5CB] bg-white/95 text-[#1C201C] hover:border-[#0284C7]"
           }`}
         >
-          Stays ({lodging.length})
-        </button>
-      </div>
-
-      {/* Top-Right Zoom / Fit / Expand Controls */}
-      <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#D1D5CB] bg-white/95 shadow-sm">
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(4, Number((z + 0.5).toFixed(2))))}
-            aria-label="Zoom in trail route map"
-            className="flex h-7 w-7 items-center justify-center border-b border-[#E2E4DD] text-[#1C201C] hover:bg-[#F6F6F3]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.5).toFixed(2))))}
-            aria-label="Zoom out trail route map"
-            className="flex h-7 w-7 items-center justify-center text-[#1C201C] hover:bg-[#F6F6F3]"
-          >
-            <Minus className="h-3.5 w-3.5" />
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={resetView}
-          aria-label="Fit route to map"
-          className="flex h-7 w-7 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-sm hover:bg-[#F6F6F3]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-label={isModal ? "Close expanded map" : "Expand trail route map"}
-          className="flex h-7 w-7 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-sm hover:bg-[#F6F6F3]"
-        >
-          {isModal ? (
-            <Minimize2 className="h-3.5 w-3.5" />
+          {osmLoading ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
           ) : (
-            <Maximize2 className="h-3.5 w-3.5" />
+            <Layers className="h-3 w-3" />
           )}
+          <span>
+            OSM Layer{osmLoadedOnce ? ` (${osmPois.length})` : ""}
+          </span>
         </button>
       </div>
 
-      {/* SVG Map */}
-      <svg
-        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-        role="img"
-        aria-label={`WGS-84 topographic route map for ${trail.name_en}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        className={`h-full w-full flex-1 ${
-          isDragging ? "cursor-grabbing" : "cursor-grab"
-        }`}
+      {/* Top-Right Fullscreen Expand Button */}
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-label={isModal ? "Exit fullscreen map" : "Expand route map"}
+        className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-sm hover:bg-[#F6F6F3]"
       >
-        <rect width={SVG_W} height={SVG_H} fill="#F2F6EE" />
+        {isModal ? (
+          <Minimize2 className="h-3.5 w-3.5" />
+        ) : (
+          <Maximize2 className="h-3.5 w-3.5" />
+        )}
+      </button>
 
-        <g transform={transformString}>
-          {/* Subtle Topographic Contours */}
-          {[70, 120, 175, 230, 290].map((r, i) => (
-            <ellipse
-              key={r}
-              cx={SVG_W * (0.48 + (i % 2 === 0 ? -0.04 : 0.05))}
-              cy={SVG_H * 0.5}
-              rx={r}
-              ry={r * 0.62}
-              fill="none"
-              stroke="#2C5601"
-              strokeOpacity={0.075}
-              strokeWidth={1 / zoom}
-              strokeDasharray={i % 2 === 0 ? undefined : "5 4"}
-            />
-          ))}
-
-          {/* Overview Reference Line */}
-          <polyline
-            points={trail.overview_geom.coordinates
-              .map(([lng, lat]) => projection.project(lng, lat).join(","))
-              .join(" ")}
-            fill="none"
-            stroke="#CBD6C2"
-            strokeWidth={4 / zoom}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {/* Audited Stage Tracks */}
-          {sortedStages.map((stage) => {
-            const pts = stage.track_geom.coordinates
-              .map(([lng, lat]) => projection.project(lng, lat).join(","))
-              .join(" ");
-            const isDimmed =
-              selectedStageNumber !== null &&
-              selectedStageNumber !== stage.stage_number;
-
-            return (
-              <g
-                key={stage.id}
-                opacity={isDimmed ? 0.3 : 1}
-              >
-                <polyline
-                  points={pts}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth={6.5 / zoom}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <polyline
-                  points={pts}
-                  fill="none"
-                  stroke="#2C5601"
-                  strokeWidth={3.8 / zoom}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
-            );
-          })}
-
-          {/* Start & End Pins */}
-          {startCoord && (
-            <g
-              transform={`translate(${projection.project(startCoord[0], startCoord[1]).join(",")}) scale(${1 / zoom})`}
-            >
-              <circle r={9} fill="#2C5601" stroke="#FFFFFF" strokeWidth={2.2} />
-              <text
-                y={3.5}
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize={10}
-                fontWeight={800}
-              >
-                S
-              </text>
-            </g>
-          )}
-
-          {endCoord && (
-            <g
-              transform={`translate(${projection.project(endCoord[0], endCoord[1]).join(",")}) scale(${1 / zoom})`}
-            >
-              <circle r={9} fill="#1C201C" stroke="#FFFFFF" strokeWidth={2.2} />
-              <text
-                y={3.5}
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize={10}
-                fontWeight={800}
-              >
-                E
-              </text>
-            </g>
-          )}
-
-          {/* Waypoints (POIs) */}
-          {showWaypoints &&
-            pois.map((poi) => {
-              const [x, y] = projection.project(
-                poi.location.coordinates[0],
-                poi.location.coordinates[1],
-              );
-              const isSelected =
-                activeSelection?.kind === "poi" &&
-                activeSelection.poi.id === poi.id;
-
-              return (
-                <g
-                  key={poi.id}
-                  data-route-marker="true"
-                  transform={`translate(${x}, ${y}) scale(${1 / zoom})`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedMarker({ kind: "poi", poi });
-                    onSelectPoi?.(poi.id);
-                  }}
-                  className="cursor-pointer"
-                >
-                  {isSelected && (
-                    <circle
-                      r={13}
-                      fill={poiCategoryColor(poi.category)}
-                      fillOpacity={0.22}
-                    />
-                  )}
-                  <circle
-                    r={isSelected ? 7.5 : 5.5}
-                    fill={poiCategoryColor(poi.category)}
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                  />
-                </g>
-              );
-            })}
-
-          {/* Foreigner-Verified Lodging Markers */}
-          {showLodging &&
-            lodging.map((lodge) => {
-              const [x, y] = projection.project(
-                lodge.location.coordinates[0],
-                lodge.location.coordinates[1],
-              );
-              const isSelected =
-                activeSelection?.kind === "lodging" &&
-                activeSelection.lodge.id === lodge.id;
-
-              return (
-                <g
-                  key={lodge.id}
-                  data-route-marker="true"
-                  transform={`translate(${x}, ${y - 12 / zoom}) scale(${1 / zoom})`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSelectedMarker({ kind: "lodging", lodge });
-                  }}
-                  className="cursor-pointer"
-                >
-                  <rect
-                    x={-9}
-                    y={-9}
-                    width={18}
-                    height={18}
-                    rx={6}
-                    fill={isSelected ? "#1C201C" : "#1D6FA5"}
-                    stroke="#FFFFFF"
-                    strokeWidth={2}
-                  />
-                  <text
-                    y={3.5}
-                    textAnchor="middle"
-                    fill="#FFFFFF"
-                    fontSize={9}
-                    fontWeight={800}
-                  >
-                    H
-                  </text>
-                </g>
-              );
-            })}
-
-          {/* Synced Hover Cursor from ElevationProfileChart */}
-          {hoveredPoint && (
-            <g
-              transform={`translate(${projection.project(hoveredPoint.lng, hoveredPoint.lat).join(",")}) scale(${1 / zoom})`}
-              className="pointer-events-none"
-            >
-              <circle r={13} fill="#5A8F1D" fillOpacity={0.28} />
-              <circle
-                r={6.5}
-                fill="#5A8F1D"
-                stroke="#FFFFFF"
-                strokeWidth={2.5}
-              />
-            </g>
-          )}
-        </g>
-
-        {/* Bottom-Left Scale Bar */}
-        <g transform={`translate(14, ${SVG_H - 22})`}>
-          <rect
-            x={-4}
-            y={-12}
-            width={114}
-            height={22}
-            rx={6}
-            fill="#FFFFFF"
-            fillOpacity={0.85}
-          />
-          <line
-            x1={4}
-            y1={3}
-            x2={104}
-            y2={3}
-            stroke="#1C201C"
-            strokeWidth={2}
-          />
-          <line x1={4} y1={-1} x2={4} y2={4} stroke="#1C201C" strokeWidth={2} />
-          <line
-            x1={104}
-            y1={-1}
-            x2={104}
-            y2={4}
-            stroke="#1C201C"
-            strokeWidth={2}
-          />
-          <text
-            x={54}
-            y={-2}
-            textAnchor="middle"
-            fill="#1C201C"
-            fontSize={9.5}
-            fontFamily="monospace"
-            fontWeight={700}
-          >
-            {projection.scaleBarLabel}
-          </text>
-        </g>
-
-        {/* Bottom-Right Lat/Lng Bounds Readout */}
-        <text
-          x={SVG_W - 12}
-          y={SVG_H - 12}
-          textAnchor="end"
-          fill="#555D56"
-          fontSize={9.5}
-          fontFamily="monospace"
-        >
-          {projection.minLat.toFixed(2)}°N–{projection.maxLat.toFixed(2)}°N ·{" "}
-          {projection.minLng.toFixed(2)}°E–{projection.maxLng.toFixed(2)}°E
-        </text>
-      </svg>
-
-      {/* Clicked Marker Floating Details */}
-      {activeSelection && (
-        <div className="absolute inset-x-3 bottom-3 z-20 rounded-xl border border-[#E2E4DD] bg-white/95 p-3 shadow-lg backdrop-blur-sm">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              {activeSelection.kind === "poi" ? (
-                <>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#2C5601]">
-                    {activeSelection.poi.category.replace("_", " ")}
-                    {activeSelection.poi.elevation_m !== null &&
-                      ` · ${activeSelection.poi.elevation_m}m`}
-                  </p>
-                  <p className="truncate text-xs font-bold text-[#1C201C]">
-                    {activeSelection.poi.name_en}
-                  </p>
-                  <p className="font-cjk truncate text-[11px] text-[#555D56]">
-                    {activeSelection.poi.name_zh} ·{" "}
-                    <span className="font-mono text-[10px]">
-                      {formatWgs84Coords(
-                        activeSelection.poi.location.coordinates[0],
-                        activeSelection.poi.location.coordinates[1],
-                      )}
-                    </span>
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#555D56]">
-                    {activeSelection.poi.notes_en}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1D6FA5]">
-                    <BedDouble className="h-3 w-3" />
-                    Passport-Ready Lodging
-                  </p>
-                  <p className="truncate text-xs font-bold text-[#1C201C]">
-                    {activeSelection.lodge.name_en}
-                  </p>
-                  <p className="font-cjk truncate text-[11px] text-[#555D56]">
-                    {activeSelection.lodge.name_zh} ·{" "}
-                    <span className="font-mono text-[10px]">
-                      {formatWgs84Coords(
-                        activeSelection.lodge.location.coordinates[0],
-                        activeSelection.lodge.location.coordinates[1],
-                      )}
-                    </span>
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#555D56]">
-                    {activeSelection.lodge.notes_en}
-                  </p>
-                </>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedMarker(null);
-                onSelectPoi?.(null);
-              }}
-              aria-label="Close marker details"
-              className="rounded-full p-1 text-[#737B74] hover:bg-[#F6F6F3] hover:text-[#1C201C]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
+      {/* Live Synced Elevation Pill */}
+      {hoveredPoint && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg bg-[#1C201C]/90 px-2.5 py-1 font-mono text-[11px] font-semibold text-white shadow-md tabular-nums">
+          {hoveredPoint.distanceKm.toFixed(1)} km · {hoveredPoint.elevationM} m
         </div>
       )}
+
+      <OsmMapCanvas
+        trail={trail}
+        stages={stages}
+        pois={pois}
+        osmPois={osmPois}
+        photoHotspots={photoHotspots}
+        showWaypoints={showWaypoints}
+        showOsmPois={showOsmPois}
+        showPhotos={showPhotos}
+        hoveredPoint={hoveredPoint}
+        selectedStageNumber={selectedStageNumber}
+        selectedPoiId={selectedPoiId}
+        onSelectPoi={onSelectPoi}
+        onOpenPhoto={setLightboxPhoto}
+        heightClass="h-full w-full"
+      />
     </div>
   );
 
   return (
     <>
-      {renderMapSurface(false)}
+      {!expanded && renderMapContainer(false)}
 
       {expanded && (
         <div
@@ -641,10 +608,10 @@ export function TrailRouteMap({
             <div className="mb-3 flex items-center justify-between px-1">
               <div>
                 <h3 className="text-base font-bold text-[#1C201C]">
-                  {trail.name_en} — Interactive WGS-84 Route Map
+                  {trail.name_en} — OpenStreetMap Route
                 </h3>
                 <p className="font-cjk text-xs text-[#555D56]">
-                  {trail.name_zh} · Strict EPSG:4326 Track &amp; Waypoints
+                  {trail.name_zh} · Recorded GPS Track &amp; Live OSM Layer
                 </p>
               </div>
               <button
@@ -656,7 +623,48 @@ export function TrailRouteMap({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            {renderMapSurface(true)}
+            {renderMapContainer(true)}
+          </div>
+        </div>
+      )}
+      {lightboxPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxPhoto.caption_en}
+          onClick={() => setLightboxPhoto(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxPhoto(null)}
+              aria-label="Close photo lightbox"
+              className="absolute right-3 top-3 z-10 rounded-full bg-black/65 p-2 text-white hover:bg-black/85"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={lightboxPhoto.src}
+              alt={lightboxPhoto.caption_en}
+              className="max-h-[75vh] w-full bg-[#1C201C] object-contain"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+              <div>
+                <p className="text-sm font-bold text-[#1C201C]">
+                  {lightboxPhoto.caption_en}
+                </p>
+              </div>
+              {lightboxPhoto.ele && (
+                <span className="rounded-full bg-[#F6F6F3] px-3 py-1 font-mono text-xs font-semibold text-[#1C201C]">
+                  {Math.round(lightboxPhoto.ele)} m
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}

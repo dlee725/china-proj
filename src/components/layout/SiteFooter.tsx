@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { CheckCircle2, Globe2, Mountain, ShieldCheck } from "lucide-react";
+import { Mountain } from "lucide-react";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-[#E2E4DD] bg-[#F6F6F3] text-[#555D56]">
       <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-3">
             <Link
               href="/"
@@ -20,8 +20,8 @@ export function SiteFooter() {
             </Link>
             <p className="max-w-sm text-xs leading-relaxed text-[#555D56]">
               Self-guided, legally open mountain hiking guides across China for
-              international hikers—built on audited WGS-84 tracks, offline
-              bilingual cards, and foreigner-ready mountain guesthouses.
+              international hikers—with verified trail routes and personal
+              concierge logistics.
             </p>
           </div>
 
@@ -45,14 +45,6 @@ export function SiteFooter() {
                     className="hover:text-[#2C5601] hover:underline"
                   >
                     Yubeng Village Alpine Trails
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/trails/huangshan-west-sea-loop"
-                    className="hover:text-[#2C5601] hover:underline"
-                  >
-                    Huangshan &amp; West Sea
                   </Link>
                 </li>
               </ul>
@@ -84,25 +76,15 @@ export function SiteFooter() {
                     Concierge Admin CRM
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/admin/tracer"
+                    className="hover:text-[#2C5601] hover:underline"
+                  >
+                    OSM GPX Tracer
+                  </Link>
+                </li>
               </ul>
-            </div>
-          </div>
-
-          <div className="space-y-2.5 rounded-2xl border border-[#E2E4DD] bg-white p-4 text-xs">
-            <p className="font-bold text-[#1C201C]">Platform Standards</p>
-            <div className="space-y-1.5">
-              <p className="flex items-center gap-2">
-                <Globe2 className="h-3.5 w-3.5 shrink-0 text-[#2C5601]" />
-                <span>Strict WGS-84 (EPSG:4326) · Zero GCJ-02 Drift</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2C5601]" />
-                <span>100% Legally Open · Zero Wild/Closed Routes</span>
-              </p>
-              <p className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#2C5601]" />
-                <span>Global Hosting · Passport-Ready Stays</span>
-              </p>
             </div>
           </div>
         </div>
@@ -112,7 +94,7 @@ export function SiteFooter() {
             Cloudstep (云步) — Self-Guided China Hiking Platform
           </span>
           <span className="font-mono">
-            CRS: EPSG:4326 · Licensed Partner &amp; Pay-at-Property Concierge
+            Licensed Partner &amp; Pay-at-Property Concierge
           </span>
         </div>
       </div>

@@ -30,7 +30,7 @@ const notoSansSC = Noto_Sans_SC({
 export const metadata: Metadata = {
   title: "Cloudstep — Self-Guided China Hiking",
   description:
-    "Curated, legally open multi-day hikes across China for international travelers—with verified WGS-84 trail guides, real-time closure updates, and personal concierge booking for passport-friendly mountain guesthouses.",
+    "Curated, legally open multi-day hikes across China for international travelers—with verified trail guides, real-time closure updates, and personal concierge booking.",
 };
 
 export default function RootLayout({

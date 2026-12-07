@@ -5,7 +5,7 @@ import { TrailCatalogClient } from "@/components/catalog/TrailCatalogClient";
 export const metadata: Metadata = {
   title: "Explore Trails | Cloudstep",
   description:
-    "Explore legally open, WGS-84 audited mountain hiking routes across China with interactive maps and passport-ready lodging.",
+    "Explore legally open mountain hiking routes across China with interactive maps and stage-by-stage guides.",
 };
 
 export const dynamic = "force-dynamic";

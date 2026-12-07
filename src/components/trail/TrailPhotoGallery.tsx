@@ -207,9 +207,6 @@ export function TrailPhotoGallery({
           <div className="mx-auto w-full max-w-4xl space-y-3 text-center">
             <div>
               <p className="text-sm font-bold text-white">{current.caption_en}</p>
-              <p className="font-cjk mt-0.5 text-xs text-white/80">
-                {current.caption_zh}
-              </p>
             </div>
 
             {safePhotos.length > 1 && (

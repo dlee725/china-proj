@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PILOT_DATASET } from "@/data/pilot-data";
 import { getPublicTrailBySlug } from "@/lib/store/concierge-store";
 import { TrailExplorerClient } from "@/components/trail/TrailExplorerClient";
 
@@ -36,11 +35,5 @@ export default async function TrailDetailPage({
     notFound();
   }
 
-  const bilingualCards = PILOT_DATASET.bilingual_cards.filter(
-    (card) => card.trail_id === detail.trail.id,
-  );
-
-  return (
-    <TrailExplorerClient detail={detail} bilingualCards={bilingualCards} />
-  );
+  return <TrailExplorerClient detail={detail} />;
 }
