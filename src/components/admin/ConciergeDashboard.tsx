@@ -503,7 +503,53 @@ export function ConciergeDashboard({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-[#E2E4DD] bg-white shadow-2xs">
+          {/* Mobile Stacked Cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredRequests.length === 0 ? (
+              <div className="rounded-2xl border border-[#E2E4DD] bg-white p-6 text-center text-xs text-[#555D56]">
+                No booking requests in this status bucket.
+              </div>
+            ) : (
+              filteredRequests.map((r) => (
+                <article
+                  key={r.id}
+                  onClick={() => openRequestDrawer(r)}
+                  className="cursor-pointer space-y-2.5 rounded-2xl border border-[#E2E4DD] bg-white p-4 text-xs shadow-2xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-bold text-[#1C201C]">
+                      {r.reference_code}
+                    </span>
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusPillClasses(r.status)}`}
+                    >
+                      {r.status}
+                    </span>
+                  </div>
+                  <div>
+                    <p className="font-mono font-semibold text-[#1C201C] tabular-nums">
+                      {r.check_in_date} → {r.check_out_date}
+                    </p>
+                    <p className="text-[#555D56]">
+                      {r.party_size} pax · {r.room_preferences}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#E2E4DD] pt-2.5">
+                    <span className="font-mono text-[#555D56]">
+                      {r.vault_summary.nationality} ·{" "}
+                      {r.vault_summary.masked_passport}
+                    </span>
+                    <span className="font-mono font-bold text-[#2C5601]">
+                      {r.net_rate_cny !== null ? `¥${r.net_rate_cny}` : "TBD"}
+                    </span>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E4DD] bg-white shadow-2xs md:block">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#E2E4DD] bg-[#F6F6F3] text-[11px] font-bold uppercase tracking-wider text-[#555D56]">
                 <tr>

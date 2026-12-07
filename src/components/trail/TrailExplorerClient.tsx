@@ -213,10 +213,10 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
       />
 
       {/* Sticky Section Anchor Bar + Pill Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E4DD] pb-4">
+      <div className="flex flex-col gap-3 border-b border-[#E2E4DD] pb-4 lg:flex-row lg:items-center lg:justify-between">
         <nav
           aria-label="Trail sections"
-          className="no-scrollbar flex items-center gap-1 overflow-x-auto"
+          className="no-scrollbar flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0"
         >
           {[
             { href: "#overview", label: "Overview" },
@@ -226,7 +226,7 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
             <a
               key={tab.href}
               href={tab.href}
-              className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#555D56] transition hover:bg-[#F6F6F3] hover:text-[#1C201C] sm:text-sm"
+              className="shrink-0 rounded-full px-3.5 py-2 text-xs font-bold text-[#555D56] transition hover:bg-[#F6F6F3] hover:text-[#1C201C] sm:py-1.5 sm:text-sm"
             >
               {tab.label}
             </a>
@@ -237,7 +237,7 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
           <button
             type="button"
             onClick={handleDownloadGpx}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2 text-xs font-bold text-[#1C201C] transition hover:border-[#2C5601] hover:bg-[#F6F6F3]"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2.5 text-xs font-bold text-[#1C201C] transition hover:border-[#2C5601] hover:bg-[#F6F6F3] sm:flex-none sm:py-2"
           >
             <Download className="h-3.5 w-3.5 text-[#2C5601]" />
             <span>Download GPX</span>
@@ -246,7 +246,7 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2 text-xs font-bold text-[#1C201C] transition hover:border-[#2C5601] hover:bg-[#F6F6F3]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2.5 text-xs font-bold text-[#1C201C] transition hover:border-[#2C5601] hover:bg-[#F6F6F3] sm:py-2"
           >
             <Heart
               className={`h-3.5 w-3.5 ${
@@ -259,7 +259,7 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
           <button
             type="button"
             onClick={() => openConciergeFor(lodging[0]?.id ?? null)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#2C5601] px-5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#214201] sm:text-sm"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#2C5601] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#214201] sm:w-auto sm:py-2 sm:text-sm"
           >
             <ShieldCheck className="h-4 w-4" />
             <span>Request Concierge Booking</span>

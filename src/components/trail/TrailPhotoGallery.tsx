@@ -64,7 +64,7 @@ export function TrailPhotoGallery({
     <>
       <div className="relative overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#1C201C] shadow-xs">
         {hasMosaic ? (
-          <div className="grid h-[360px] gap-1.5 sm:h-[430px] md:grid-cols-3">
+          <div className="grid h-[300px] gap-1.5 sm:h-[430px] md:grid-cols-3">
             {/* Primary Left Photo (2 cols) */}
             <button
               type="button"
@@ -108,7 +108,7 @@ export function TrailPhotoGallery({
             type="button"
             onClick={() => openAt(0)}
             aria-label={`Open photo lightbox: ${safePhotos[0].caption_en}`}
-            className="group relative block h-[340px] w-full overflow-hidden text-left sm:h-[420px]"
+            className="group relative block h-[290px] w-full overflow-hidden text-left sm:h-[420px]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -124,14 +124,14 @@ export function TrailPhotoGallery({
 
         {/* Top-Right Floating Actions (Save, Share) */}
         {topRightActions && (
-          <div className="absolute right-4 top-4 z-20 flex items-center gap-2">
+          <div className="absolute right-3 top-3 z-20 flex items-center gap-2 sm:right-4 sm:top-4">
             {topRightActions}
           </div>
         )}
 
         {/* Bottom-Left Hero Title / Difficulty Overlay */}
         {overlayContent && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 md:pr-48">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-4 pb-14 sm:p-7 sm:pb-7 md:pr-48">
             <div className="pointer-events-auto">{overlayContent}</div>
           </div>
         )}
@@ -140,7 +140,7 @@ export function TrailPhotoGallery({
         <button
           type="button"
           onClick={() => openAt(0)}
-          className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-2 text-xs font-bold text-[#1C201C] shadow-md backdrop-blur-sm transition hover:bg-white"
+          className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#1C201C] shadow-md backdrop-blur-sm transition hover:bg-white sm:bottom-4 sm:right-4 sm:px-3.5 sm:py-2"
         >
           <Images className="h-3.5 w-3.5 text-[#2C5601]" />
           <span>All photos ({safePhotos.length})</span>

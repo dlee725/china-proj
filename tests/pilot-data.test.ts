@@ -7,10 +7,11 @@ describe("Pilot dataset integrity", () => {
     expect(parsed.success).toBe(true);
   });
 
-  it("includes both pilot destinations: Tiger Leaping Gorge and Yubeng Village", () => {
+  it("includes both active Yunnan pilot destinations: Tiger Leaping Gorge and Yubeng Village", () => {
     const slugs = PILOT_DATASET.trails.map((t) => t.slug);
     expect(slugs).toContain("tiger-leaping-gorge-high-trail");
     expect(slugs).toContain("yubeng-village-meili-basecamp");
+    expect(slugs).not.toContain("huangshan-west-sea-loop");
   });
 
   it("ensures every pilot trail is legally open, published, and WGS-84 compliant", () => {

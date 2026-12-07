@@ -501,7 +501,7 @@ export function TrailRouteMap({
   const renderMapContainer = (isModal: boolean) => (
     <div
       className={`relative overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#E8EFE4] ${
-        isModal ? "h-[78vh] w-full" : "h-[360px] w-full shadow-2xs"
+        isModal ? "h-[78vh] w-full" : "h-[280px] w-full shadow-2xs sm:h-[360px]"
       }`}
     >
       {/* Top-Left Layer Toggles */}

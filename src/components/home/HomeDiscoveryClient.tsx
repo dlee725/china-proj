@@ -142,7 +142,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
           <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/40 to-black/65" />
         </div>
 
-        <div className="relative mx-auto flex min-h-[410px] max-w-[1440px] flex-col items-center justify-center px-4 py-14 text-center sm:min-h-[460px] sm:px-6 lg:py-20">
+        <div className="relative mx-auto flex min-h-[360px] max-w-[1440px] flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[460px] sm:px-6 sm:py-16 lg:py-20">
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight text-white drop-shadow-sm sm:text-5xl">
             Find your next trail in China
           </h1>
@@ -151,12 +151,12 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
           </p>
 
           {/* Centered AllTrails Pill Search Bar */}
-          <div className="relative mt-7 w-full max-w-2xl">
+          <div className="relative mt-6 w-full max-w-2xl sm:mt-7">
             <form
               onSubmit={handleSearchSubmit}
-              className="flex items-center rounded-full bg-white p-1.5 pl-4 shadow-xl ring-1 ring-black/10"
+              className="flex items-center rounded-full bg-white p-1.5 pl-3.5 shadow-xl ring-1 ring-black/10 sm:pl-4"
             >
-              <Search className="h-5 w-5 shrink-0 text-[#555D56]" />
+              <Search className="h-4.5 w-4.5 shrink-0 text-[#555D56] sm:h-5 sm:w-5" />
               <input
                 id="home-trail-search"
                 type="search"
@@ -164,22 +164,23 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 160)}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by trail, province, or mountain (e.g. Tiger Leaping, Yubeng, 云南)..."
+                placeholder="Search Tiger Leaping, Yubeng, or 云南..."
                 aria-label="Search legally open China trails"
-                className="w-full bg-transparent px-3 py-2 text-sm text-[#1C201C] placeholder:text-[#737B74] focus:outline-none sm:text-base"
+                className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-sm text-[#1C201C] placeholder:text-[#737B74] focus:outline-none sm:px-3 sm:text-base"
               />
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2C5601] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#214201]"
+                aria-label="Search trails"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2C5601] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#214201] sm:px-5 sm:text-sm"
               >
-                <span>Search</span>
+                <span className="hidden sm:inline">Search</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
 
             {/* Instant Autocomplete Dropdown */}
             {searchFocused && suggestions.length > 0 && (
-              <div className="absolute inset-x-2 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-[#E2E4DD] bg-white text-left shadow-2xl">
+              <div className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-[#E2E4DD] bg-white text-left shadow-2xl sm:inset-x-2">
                 <div className="border-b border-[#E2E4DD] bg-[#F6F6F3] px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-[#555D56]">
                   Audited Pilot Trails ({suggestions.length})
                 </div>
@@ -219,7 +220,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-white">
             <Link
               href="/trails"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 backdrop-blur-sm transition hover:bg-white/25"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 backdrop-blur-sm transition hover:bg-white/25 sm:py-1.5"
             >
               <MapIcon className="h-3.5 w-3.5" />
               <span>Explore all audited routes</span>
@@ -227,25 +228,19 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
             </Link>
             <Link
               href="/trails?region=Yunnan"
-              className="rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-sm transition hover:bg-black/55"
+              className="rounded-full bg-black/35 px-3.5 py-2 backdrop-blur-sm transition hover:bg-black/55 sm:py-1.5"
             >
               Yunnan
             </Link>
             <Link
-              href="/trails?region=Anhui"
-              className="rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-sm transition hover:bg-black/55"
-            >
-              Anhui
-            </Link>
-            <Link
               href="/trails?days=1to2"
-              className="rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-sm transition hover:bg-black/55"
+              className="rounded-full bg-black/35 px-3.5 py-2 backdrop-blur-sm transition hover:bg-black/55 sm:py-1.5"
             >
               1–2 Days
             </Link>
             <Link
               href="/trails?altitude=over3500"
-              className="rounded-full bg-black/35 px-3 py-1.5 backdrop-blur-sm transition hover:bg-black/55"
+              className="rounded-full bg-black/35 px-3.5 py-2 backdrop-blur-sm transition hover:bg-black/55 sm:py-1.5"
             >
               High Altitude
             </Link>
@@ -357,10 +352,10 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5">
           <Link
             href="/trails?region=Yunnan"
-            className="group relative flex min-h-[210px] items-end overflow-hidden rounded-3xl bg-[#1C201C] p-6"
+            className="group relative flex min-h-[210px] items-end overflow-hidden rounded-3xl bg-[#1C201C] p-6 sm:min-h-[240px]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -377,7 +372,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
                 <h3 className="mt-1 text-2xl font-extrabold">
                   Yunnan <span className="font-cjk font-semibold text-white/85">云南省</span>
                 </h3>
-                <p className="mt-1 text-xs text-white/85">
+                <p className="mt-1 text-xs text-white/85 sm:text-sm">
                   Tiger Leaping Gorge High Trail &amp; Yubeng Meili Snow Mountain Basecamp
                 </p>
               </div>
