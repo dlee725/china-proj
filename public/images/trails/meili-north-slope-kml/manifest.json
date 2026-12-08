@@ -1,0 +1,263 @@
+[
+  {
+    "index": 1,
+    "filename": "meili-n-photo-001.jpg",
+    "name": "开始徒步",
+    "lng": 98.713419,
+    "lat": 28.596919,
+    "ele": 2942,
+    "time": "2026-07-12 08:19:32"
+  },
+  {
+    "index": 2,
+    "filename": "meili-n-photo-002.jpg",
+    "name": "左转",
+    "lng": 98.712509,
+    "lat": 28.59671,
+    "ele": 2955.9,
+    "time": "2026-07-12 08:23:02"
+  },
+  {
+    "index": 3,
+    "filename": "meili-n-photo-003.jpg",
+    "name": "河边",
+    "lng": 98.709412,
+    "lat": 28.59343,
+    "ele": 2921.6,
+    "time": "2026-07-12 08:32:01"
+  },
+  {
+    "index": 4,
+    "filename": "meili-n-photo-004.jpg",
+    "name": "过桥",
+    "lng": 98.70916,
+    "lat": 28.593055,
+    "ele": 2928.3,
+    "time": "2026-07-12 08:33:03"
+  },
+  {
+    "index": 5,
+    "filename": "meili-n-photo-005.jpg",
+    "name": "休息区",
+    "lng": 98.706062,
+    "lat": 28.58755,
+    "ele": 3148.6,
+    "time": "2026-07-12 09:12:52"
+  },
+  {
+    "index": 6,
+    "filename": "meili-n-photo-006.jpg",
+    "name": "休息区",
+    "lng": 98.68589,
+    "lat": 28.5794,
+    "ele": 3314.2,
+    "time": "2026-07-12 10:20:51"
+  },
+  {
+    "index": 7,
+    "filename": "meili-n-photo-007.jpg",
+    "name": "过桥",
+    "lng": 98.680886,
+    "lat": 28.572342,
+    "ele": 3398.6,
+    "time": "2026-07-12 11:03:36"
+  },
+  {
+    "index": 8,
+    "filename": "meili-n-photo-008.jpg",
+    "name": "过桥",
+    "lng": 98.678289,
+    "lat": 28.568653,
+    "ele": 3449.5,
+    "time": "2026-07-12 11:15:29"
+  },
+  {
+    "index": 9,
+    "filename": "meili-n-photo-009.jpg",
+    "name": "木屋休息区（有厕所垃圾桶）",
+    "lng": 98.676956,
+    "lat": 28.566894,
+    "ele": 3479.3,
+    "time": "2026-07-12 11:20:58"
+  },
+  {
+    "index": 10,
+    "filename": "meili-n-photo-010.jpg",
+    "name": "都是烂泥巴路",
+    "lng": 98.675449,
+    "lat": 28.556762,
+    "ele": 3521.6,
+    "time": "2026-07-12 12:21:53"
+  },
+  {
+    "index": 11,
+    "filename": "meili-n-photo-011.jpg",
+    "name": "过桥",
+    "lng": 98.675551,
+    "lat": 28.555311,
+    "ele": 3525.7,
+    "time": "2026-07-12 12:25:20"
+  },
+  {
+    "index": 12,
+    "filename": "meili-n-photo-012.jpg",
+    "name": "竹林营地左转过桥",
+    "lng": 98.676008,
+    "lat": 28.553074,
+    "ele": 3533.9,
+    "time": "2026-07-12 12:29:55"
+  },
+  {
+    "index": 13,
+    "filename": "meili-n-photo-013.jpg",
+    "name": "过桥",
+    "lng": 98.676082,
+    "lat": 28.55069,
+    "ele": 3553.4,
+    "time": "2026-07-12 12:37:29"
+  },
+  {
+    "index": 14,
+    "filename": "meili-n-photo-014.jpg",
+    "name": "过桥",
+    "lng": 98.672741,
+    "lat": 28.544412,
+    "ele": 3642.9,
+    "time": "2026-07-12 12:53:03"
+  },
+  {
+    "index": 15,
+    "filename": "meili-n-photo-015.jpg",
+    "name": "过桥上坡",
+    "lng": 98.667402,
+    "lat": 28.531972,
+    "ele": 3890.6,
+    "time": "2026-07-12 13:40:28"
+  },
+  {
+    "index": 16,
+    "filename": "meili-n-photo-016.jpg",
+    "name": "D1坡均营地",
+    "lng": 98.658669,
+    "lat": 28.525147,
+    "ele": 4101.3,
+    "time": "2026-07-12 14:25:47"
+  },
+  {
+    "index": 17,
+    "filename": "meili-n-photo-017.jpg",
+    "name": "豪华大别墅",
+    "lng": 98.658791,
+    "lat": 28.525128,
+    "ele": 4097.7,
+    "time": "2026-07-12 16:29:46"
+  },
+  {
+    "index": 18,
+    "filename": "meili-n-photo-018.jpg",
+    "name": "雪山群",
+    "lng": 98.658856,
+    "lat": 28.52431,
+    "ele": 4103.6,
+    "time": "2026-07-13 08:39:43"
+  },
+  {
+    "index": 19,
+    "filename": "meili-n-photo-019.jpg",
+    "name": "房子",
+    "lng": 98.656555,
+    "lat": 28.521683,
+    "ele": 4150.1,
+    "time": "2026-07-13 08:59:48"
+  },
+  {
+    "index": 20,
+    "filename": "meili-n-photo-020.jpg",
+    "name": "奶日顶卡",
+    "lng": 98.655206,
+    "lat": 28.522547,
+    "ele": 4256.8,
+    "time": "2026-07-13 09:14:43"
+  },
+  {
+    "index": 21,
+    "filename": "meili-n-photo-021.jpg",
+    "name": "好多骡子",
+    "lng": 98.651236,
+    "lat": 28.52694,
+    "ele": 4483.5,
+    "time": "2026-07-13 09:51:38"
+  },
+  {
+    "index": 22,
+    "filename": "meili-n-photo-022.jpg",
+    "name": "浑浊的海子",
+    "lng": 98.648558,
+    "lat": 28.529267,
+    "ele": 4551.5,
+    "time": "2026-07-13 10:10:13"
+  },
+  {
+    "index": 23,
+    "filename": "meili-n-photo-023.jpg",
+    "name": "次丁垭口（4755）",
+    "lng": 98.651951,
+    "lat": 28.535552,
+    "ele": 4755.3,
+    "time": "2026-07-13 10:44:53"
+  },
+  {
+    "index": 24,
+    "filename": "meili-n-photo-024.jpg",
+    "name": "包放这里上滇藏垭口",
+    "lng": 98.647481,
+    "lat": 28.54215,
+    "ele": 4471.2,
+    "time": "2026-07-13 11:23:18"
+  },
+  {
+    "index": 25,
+    "filename": "meili-n-photo-025.jpg",
+    "name": "可做营地（有水源）",
+    "lng": 98.640429,
+    "lat": 28.546399,
+    "ele": 4739.1,
+    "time": "2026-07-13 12:06:18"
+  },
+  {
+    "index": 26,
+    "filename": "meili-n-photo-026.jpg",
+    "name": "5200滇藏垭口",
+    "lng": 98.632828,
+    "lat": 28.555001,
+    "ele": 5203.1,
+    "time": "2026-07-13 13:09:16"
+  },
+  {
+    "index": 27,
+    "filename": "meili-n-photo-027.jpg",
+    "name": "海子",
+    "lng": 98.632751,
+    "lat": 28.556056,
+    "ele": 5191.1,
+    "time": "2026-07-13 13:14:44"
+  },
+  {
+    "index": 28,
+    "filename": "meili-n-photo-028.jpg",
+    "name": "二三海子",
+    "lng": 98.632268,
+    "lat": 28.557689,
+    "ele": 5195.9,
+    "time": "2026-07-13 13:17:39"
+  },
+  {
+    "index": 29,
+    "filename": "meili-n-photo-029.jpg",
+    "name": "D2坡将营地",
+    "lng": 98.659371,
+    "lat": 28.549519,
+    "ele": 4185.2,
+    "time": "2026-07-13 19:55:21"
+  }
+]

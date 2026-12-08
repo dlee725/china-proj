@@ -5,9 +5,9 @@ description: Enforces route legality, wild-route prohibition, foreigner-access v
 
 # Rule: Route Compliance & Hiker Safety
 
-1. **Strict Prohibition on Closed & Unrestored "Wild" Routes**:
-   - NEVER publish, seed as published, index, or generate GPX tracks for closed trails, restricted nature-reserve core zones, border/military-permit-violating routes, or unrestored "wild" routes (e.g., Wild Great Wall / 野长城, Ao-Tai traverse / 鳌太线, closed alpine passes).
-   - Any record with `route_status` of `wild_unrestored` or `closed_permanent` MUST have `is_published = false` (enforced in both Zod schemas and SQL `CHECK` constraints).
+1. **Transparent Route Access & Mandatory Closure Warnings**:
+   - Permanently closed routes (`closed_permanent`) MUST have `is_published = false`.
+   - Temporarily closed (`closed_temporary`) and restricted/undeveloped (`wild_unrestored`) routes MAY be imported and displayed in the platform for reference/planning only when labeled with their accurate `route_status`, a recorded `compliance_verified_at` timestamp, and at least one active `permits_and_alerts` record with `is_blocking = true` prominently surfaced in cards and trail detail pages.
 2. **Verified Legal Access**:
    - Every published trail MUST have a `compliance_verified_at` timestamp and bilingual `compliance_notes_en` / `compliance_notes_zh`.
 3. **Foreigner Access Verification**:

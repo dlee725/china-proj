@@ -10,7 +10,7 @@ import {
   Heart,
 } from "lucide-react";
 import type { CatalogTrailItem } from "@/lib/catalog";
-import { getDifficultyMeta } from "@/lib/geo/trail-utils";
+import { getDifficultyMeta, getRouteStatusMeta } from "@/lib/geo/trail-utils";
 
 interface AllTrailsCardProps {
   item: CatalogTrailItem;
@@ -29,12 +29,13 @@ export function AllTrailsCard({
   onMouseEnter,
   onMouseLeave,
 }: AllTrailsCardProps) {
-  const { trail, photos, seasonWindow, routeType, hasBlockingAlert } = item;
+  const { trail, photos, seasonWindow, routeType, hasBlockingAlert, series } = item;
   const [photoIdx, setPhotoIdx] = useState(0);
 
   const safePhotos = photos.length > 0 ? photos : [{ src: item.heroImage, alt_en: item.heroAlt }];
   const currentPhoto = safePhotos[photoIdx % safePhotos.length] ?? safePhotos[0];
   const difficulty = getDifficultyMeta(trail.difficulty);
+  const statusMeta = getRouteStatusMeta(trail.route_status);
 
   const daysLabel =
     trail.min_days === trail.max_days
@@ -77,9 +78,19 @@ export function AllTrailsCard({
 
         {/* Top-Left Legal Access & Closure Pill */}
         <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#1C201C] shadow-xs backdrop-blur-sm">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#2C5601]" />
-            {trail.route_status === "open" ? "Verified Open" : "Seasonal Open"}
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-xs backdrop-blur-sm ${
+              statusMeta.isRestricted
+                ? "bg-[#FEF3C7]/95 text-[#92400E]"
+                : "bg-white/95 text-[#1C201C]"
+            }`}
+          >
+            {statusMeta.isRestricted ? (
+              <AlertTriangle className="h-3.5 w-3.5 text-[#D97706]" />
+            ) : (
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#2C5601]" />
+            )}
+            {statusMeta.label}
           </span>
           {hasBlockingAlert && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[#B82929]/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs backdrop-blur-sm">
@@ -103,6 +114,15 @@ export function AllTrailsCard({
             }`}
           />
         </button>
+
+        {/* Bottom-Left Series Badge */}
+        {series && (
+          <div className="pointer-events-none absolute bottom-3 left-3 z-10">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#1C201C]/85 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#A9E36F] shadow-xs backdrop-blur-sm">
+              {series.name_en} · {series.partLabel}
+            </span>
+          </div>
+        )}
 
         {/* Carousel Prev / Next Arrows */}
         {safePhotos.length > 1 && (

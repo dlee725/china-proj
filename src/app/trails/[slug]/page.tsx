@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicTrailBySlug } from "@/lib/store/concierge-store";
+import { getTrailSeriesContext } from "@/lib/catalog";
 import { TrailExplorerClient } from "@/components/trail/TrailExplorerClient";
 
 export const dynamic = "force-dynamic";
@@ -35,5 +36,7 @@ export default async function TrailDetailPage({
     notFound();
   }
 
-  return <TrailExplorerClient detail={detail} />;
+  const seriesContext = getTrailSeriesContext(slug);
+
+  return <TrailExplorerClient detail={detail} seriesContext={seriesContext} />;
 }

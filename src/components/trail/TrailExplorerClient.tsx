@@ -17,11 +17,13 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { Poi, PublicTrailDetail } from "@/lib/schemas";
+import type { TrailSeriesContext } from "@/lib/catalog";
 import { getTrailPhotos } from "@/lib/trail-photos";
 import {
   buildGpxXml,
   formatWgs84Coords,
   getDifficultyMeta,
+  getRouteStatusMeta,
   type ElevationProfilePoint,
 } from "@/lib/geo/trail-utils";
 import { useSavedTrails } from "@/hooks/useSavedTrails";
@@ -33,16 +35,21 @@ import { Toast } from "@/components/ui/Toast";
 
 interface TrailExplorerClientProps {
   detail: PublicTrailDetail;
+  seriesContext?: TrailSeriesContext | null;
 }
 
 function formatPoiCategory(cat: Poi["category"]): string {
   return cat.replaceAll("_", " ");
 }
 
-export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
+export function TrailExplorerClient({
+  detail,
+  seriesContext = null,
+}: TrailExplorerClientProps) {
   const { trail, stages, lodging, pois, permits_and_alerts } = detail;
   const photos = getTrailPhotos(trail.slug);
   const difficulty = getDifficultyMeta(trail.difficulty);
+  const statusMeta = getRouteStatusMeta(trail.route_status);
 
   const { isSaved, toggleSaved } = useSavedTrails();
   const saved = isSaved(trail.slug);
@@ -188,11 +195,19 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
               >
                 {difficulty.label}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-[#1C201C]">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#2C5601]" />
-                {trail.route_status === "open"
-                  ? "Verified Open"
-                  : "Seasonal Open"}
+              <span
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  statusMeta.isRestricted
+                    ? "bg-[#FEF3C7]/95 text-[#92400E]"
+                    : "bg-white/95 text-[#1C201C]"
+                }`}
+              >
+                {statusMeta.isRestricted ? (
+                  <AlertTriangle className="h-3.5 w-3.5 text-[#D97706]" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#2C5601]" />
+                )}
+                {statusMeta.label}
               </span>
             </div>
 
@@ -262,10 +277,72 @@ export function TrailExplorerClient({ detail }: TrailExplorerClientProps) {
             className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#2C5601] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#214201] sm:w-auto sm:py-2 sm:text-sm"
           >
             <ShieldCheck className="h-4 w-4" />
-            <span>Request Concierge Booking</span>
+            <span>Request Booking Help</span>
           </button>
         </div>
       </div>
+
+      {/* Connected Trail Series Switcher (e.g. Yubeng Valley Series) */}
+      {seriesContext && seriesContext.trails.length > 1 && (
+        <section
+          aria-label={seriesContext.name_en}
+          className="rounded-2xl border border-[#E2E4DD] bg-[#F6F6F3] p-4 sm:p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#2C5601]">
+                {seriesContext.name_en}{" "}
+                <span className="font-cjk font-semibold text-[#555D56]">
+                  · {seriesContext.name_zh}
+                </span>
+              </p>
+              <p className="mt-0.5 text-xs text-[#555D56]">
+                {seriesContext.subtitle_en}
+              </p>
+            </div>
+            <span className="rounded-full bg-white px-3 py-1 font-mono text-[11px] font-bold text-[#1C201C] ring-1 ring-[#E2E4DD]">
+              Part {seriesContext.currentOrder} of {seriesContext.trails.length}
+            </span>
+          </div>
+
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            {seriesContext.trails.map((sibling) => {
+              const isCurrent = sibling.slug === trail.slug;
+              return (
+                <Link
+                  key={sibling.slug}
+                  href={`/trails/${sibling.slug}`}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`flex flex-col justify-between rounded-xl border p-3 transition ${
+                    isCurrent
+                      ? "border-[#2C5601] bg-[#E9F2DF]/60 shadow-2xs"
+                      : "border-[#E2E4DD] bg-white hover:border-[#2C5601]/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-[10px] font-extrabold uppercase tracking-wider ${
+                        isCurrent ? "text-[#2C5601]" : "text-[#737B74]"
+                      }`}
+                    >
+                      {sibling.partLabel}
+                    </span>
+                    <span className="font-mono text-[10px] font-bold text-[#555D56]">
+                      {sibling.distance_km} km
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-bold text-[#1C201C]">
+                    {sibling.name_en}
+                  </p>
+                  <p className="font-cjk text-[11px] text-[#555D56]">
+                    {sibling.name_zh} · {sibling.routeType}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Prominent Blocking Safety Alert Banner (Mandatory Invariant #4) */}
       {blockingAlerts.length > 0 && (

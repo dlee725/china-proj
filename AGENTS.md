@@ -25,9 +25,10 @@ This repository is a self-guided China hiking platform built for international h
 - Do NOT introduce runtime dependencies on mainland-only CDNs, SDKs, or map providers that require an ICP license or enforce GCJ-02 tile offsets (e.g., Baidu Maps or Amap JS SDKs).
 - One-time offline ingestion or downloading of reference media (such as photos linked inside KML/GPX files) into local or global asset storage is permitted, provided the published app serves them from global storage rather than hotlinking mainland URLs at runtime.
 
-### 5. Strict Prohibition on Closed or Unrestored "Wild" Routes
-- Publishing, indexing, or generating GPX tracks for **closed**, **restricted**, **border/military-permit-violating**, or **unrestored "wild" routes** (e.g., Wild Great Wall / 野长城, closed nature reserve core zones, illegal traverses such as Ao-Tai / 鳌太线) is strictly prohibited.
-- Every published trail MUST have a verified legal access status (`open` or `seasonal_open`), active `permits_and_alerts` coverage, and a recorded compliance audit timestamp.
+### 5. Transparent Route Access & Mandatory Closure Warnings
+- Permanently closed routes (`closed_permanent`) MUST NOT be published (`is_published = false`).
+- Temporarily closed (`closed_temporary`) or restricted/undeveloped (`wild_unrestored`) routes MAY be imported and displayed in the platform for reference/planning **only** when labeled with their exact `route_status`, a recorded `compliance_verified_at` timestamp, and at least one active `permits_and_alerts` record with `is_blocking = true` prominently surfaced in the UI.
+- Every published trail MUST have a recorded `compliance_verified_at` timestamp and bilingual `compliance_notes_en` / `compliance_notes_zh`.
 
 ### 6. Private Concierge Ops & Zero Public PII / Vendor Contact Exposure
 - Vendor WeChat IDs, personal phone numbers, wholesale/net rates, and hiker passport PII MUST NEVER be returned by public API routes (`/api/trails/*`, etc.), serialized in public Server Component props, or rendered in public UI components.

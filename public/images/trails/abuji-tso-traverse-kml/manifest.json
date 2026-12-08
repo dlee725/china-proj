@@ -1,0 +1,335 @@
+[
+  {
+    "index": 1,
+    "filename": "abuji-photo-001.jpg",
+    "name": null,
+    "lng": 99.9681218,
+    "lat": 27.7293659,
+    "ele": 3704.5,
+    "time": "2026-06-03T00:59:17Z"
+  },
+  {
+    "index": 2,
+    "filename": "abuji-photo-002.jpg",
+    "name": null,
+    "lng": 99.9692688,
+    "lat": 27.7253687,
+    "ele": 3738.7,
+    "time": "2026-06-03T01:06:41Z"
+  },
+  {
+    "index": 3,
+    "filename": "abuji-photo-003.jpg",
+    "name": null,
+    "lng": 99.9703321,
+    "lat": 27.7226038,
+    "ele": 3754,
+    "time": "2026-06-03T01:13:42Z"
+  },
+  {
+    "index": 4,
+    "filename": "abuji-photo-004.jpg",
+    "name": null,
+    "lng": 99.9725342,
+    "lat": 27.7176857,
+    "ele": 3912,
+    "time": "2026-06-03T01:34:15Z"
+  },
+  {
+    "index": 5,
+    "filename": "abuji-photo-005.jpg",
+    "name": null,
+    "lng": 99.9718695,
+    "lat": 27.7166056,
+    "ele": 3898.2,
+    "time": "2026-06-03T01:43:30Z"
+  },
+  {
+    "index": 6,
+    "filename": "abuji-photo-006.jpg",
+    "name": null,
+    "lng": 99.9714177,
+    "lat": 27.7155908,
+    "ele": 3890.5,
+    "time": "2026-06-03T01:45:15Z"
+  },
+  {
+    "index": 7,
+    "filename": "abuji-photo-007.jpg",
+    "name": null,
+    "lng": 99.9705371,
+    "lat": 27.7092913,
+    "ele": 3912.1,
+    "time": "2026-06-03T01:57:40Z"
+  },
+  {
+    "index": 8,
+    "filename": "abuji-photo-008.jpg",
+    "name": null,
+    "lng": 99.969085,
+    "lat": 27.7000309,
+    "ele": 3923,
+    "time": "2026-06-03T02:25:57Z"
+  },
+  {
+    "index": 9,
+    "filename": "abuji-photo-009.jpg",
+    "name": null,
+    "lng": 99.9691162,
+    "lat": 27.6999111,
+    "ele": 3965,
+    "time": "2026-06-03T02:28:30Z"
+  },
+  {
+    "index": 10,
+    "filename": "abuji-photo-010.jpg",
+    "name": null,
+    "lng": 99.964857,
+    "lat": 27.6985819,
+    "ele": 3922.8,
+    "time": "2026-06-03T02:39:11Z"
+  },
+  {
+    "index": 11,
+    "filename": "abuji-photo-011.jpg",
+    "name": null,
+    "lng": 99.9592753,
+    "lat": 27.6960681,
+    "ele": 3894,
+    "time": "2026-06-03T02:47:23Z"
+  },
+  {
+    "index": 12,
+    "filename": "abuji-photo-012.jpg",
+    "name": null,
+    "lng": 99.9495828,
+    "lat": 27.6938728,
+    "ele": 3920.5,
+    "time": "2026-06-03T03:06:07Z"
+  },
+  {
+    "index": 13,
+    "filename": "abuji-photo-013.jpg",
+    "name": null,
+    "lng": 99.9474098,
+    "lat": 27.6960231,
+    "ele": 3947,
+    "time": "2026-06-03T03:15:31Z"
+  },
+  {
+    "index": 14,
+    "filename": "abuji-photo-014.jpg",
+    "name": null,
+    "lng": 99.9425578,
+    "lat": 27.7003349,
+    "ele": 3906.6,
+    "time": "2026-06-03T03:29:47Z"
+  },
+  {
+    "index": 15,
+    "filename": "abuji-photo-015.jpg",
+    "name": null,
+    "lng": 99.9417267,
+    "lat": 27.7000198,
+    "ele": 3936,
+    "time": "2026-06-03T03:39:47Z"
+  },
+  {
+    "index": 16,
+    "filename": "abuji-photo-016.jpg",
+    "name": null,
+    "lng": 99.9415894,
+    "lat": 27.7000408,
+    "ele": 3936,
+    "time": "2026-06-03T03:43:45Z"
+  },
+  {
+    "index": 17,
+    "filename": "abuji-photo-017.jpg",
+    "name": null,
+    "lng": 99.9341701,
+    "lat": 27.7007621,
+    "ele": 3963.8,
+    "time": "2026-06-03T04:21:25Z"
+  },
+  {
+    "index": 18,
+    "filename": "abuji-photo-018.jpg",
+    "name": null,
+    "lng": 99.9320889,
+    "lat": 27.7004262,
+    "ele": 3967.9,
+    "time": "2026-06-03T04:26:49Z"
+  },
+  {
+    "index": 19,
+    "filename": "abuji-photo-019.jpg",
+    "name": null,
+    "lng": 99.9275558,
+    "lat": 27.699911,
+    "ele": 3987.4,
+    "time": "2026-06-03T04:35:09Z"
+  },
+  {
+    "index": 20,
+    "filename": "abuji-photo-020.jpg",
+    "name": null,
+    "lng": 99.9202728,
+    "lat": 27.6989651,
+    "ele": 4076,
+    "time": "2026-06-03T04:58:28Z"
+  },
+  {
+    "index": 21,
+    "filename": "abuji-photo-021.jpg",
+    "name": null,
+    "lng": 99.9198773,
+    "lat": 27.699094,
+    "ele": 4061.4,
+    "time": "2026-06-03T05:02:13Z"
+  },
+  {
+    "index": 22,
+    "filename": "abuji-photo-022.jpg",
+    "name": null,
+    "lng": 99.9184162,
+    "lat": 27.6987689,
+    "ele": 4080.9,
+    "time": "2026-06-03T05:05:31Z"
+  },
+  {
+    "index": 23,
+    "filename": "abuji-photo-023.jpg",
+    "name": null,
+    "lng": 99.9159588,
+    "lat": 27.6941268,
+    "ele": 4107.1,
+    "time": "2026-06-03T05:19:59Z"
+  },
+  {
+    "index": 24,
+    "filename": "abuji-photo-024.jpg",
+    "name": null,
+    "lng": 99.910253,
+    "lat": 27.677623,
+    "ele": 4288.6,
+    "time": "2026-06-03T06:06:29Z"
+  },
+  {
+    "index": 25,
+    "filename": "abuji-photo-025.jpg",
+    "name": null,
+    "lng": 99.9092935,
+    "lat": 27.6752065,
+    "ele": 4333.9,
+    "time": "2026-06-03T06:14:59Z"
+  },
+  {
+    "index": 26,
+    "filename": "abuji-photo-026.jpg",
+    "name": null,
+    "lng": 99.9072342,
+    "lat": 27.6734848,
+    "ele": 4344,
+    "time": "2026-06-03T06:45:38Z"
+  },
+  {
+    "index": 27,
+    "filename": "abuji-photo-027.jpg",
+    "name": null,
+    "lng": 99.9058304,
+    "lat": 27.6728325,
+    "ele": 4294,
+    "time": "2026-06-03T07:02:09Z"
+  },
+  {
+    "index": 28,
+    "filename": "abuji-photo-028.jpg",
+    "name": null,
+    "lng": 99.906107,
+    "lat": 27.6717272,
+    "ele": 4214,
+    "time": "2026-06-03T07:09:13Z"
+  },
+  {
+    "index": 29,
+    "filename": "abuji-photo-029.jpg",
+    "name": null,
+    "lng": 99.9068015,
+    "lat": 27.6705396,
+    "ele": 4163.8,
+    "time": "2026-06-03T07:15:23Z"
+  },
+  {
+    "index": 30,
+    "filename": "abuji-photo-030.jpg",
+    "name": null,
+    "lng": 99.9063515,
+    "lat": 27.6704134,
+    "ele": 4177.7,
+    "time": "2026-06-03T07:30:29Z"
+  },
+  {
+    "index": 31,
+    "filename": "abuji-photo-031.jpg",
+    "name": null,
+    "lng": 99.9019852,
+    "lat": 27.6699543,
+    "ele": 4160,
+    "time": "2026-06-03T07:43:24Z"
+  },
+  {
+    "index": 32,
+    "filename": "abuji-photo-032.jpg",
+    "name": null,
+    "lng": 99.8981252,
+    "lat": 27.6688158,
+    "ele": 4006.4,
+    "time": "2026-06-03T07:57:31Z"
+  },
+  {
+    "index": 33,
+    "filename": "abuji-photo-033.jpg",
+    "name": null,
+    "lng": 99.8955801,
+    "lat": 27.6674283,
+    "ele": 3954.4,
+    "time": "2026-06-03T08:07:15Z"
+  },
+  {
+    "index": 34,
+    "filename": "abuji-photo-034.jpg",
+    "name": null,
+    "lng": 99.8943202,
+    "lat": 27.6667243,
+    "ele": 3932.5,
+    "time": "2026-06-03T08:10:05Z"
+  },
+  {
+    "index": 35,
+    "filename": "abuji-photo-035.jpg",
+    "name": null,
+    "lng": 99.8929667,
+    "lat": 27.6628541,
+    "ele": 3734.6,
+    "time": "2026-06-03T08:25:22Z"
+  },
+  {
+    "index": 36,
+    "filename": "abuji-photo-036.jpg",
+    "name": null,
+    "lng": 99.891621,
+    "lat": 27.6594464,
+    "ele": 3620.4,
+    "time": "2026-06-03T08:44:41Z"
+  },
+  {
+    "index": 37,
+    "filename": "abuji-photo-037.jpg",
+    "name": null,
+    "lng": 99.8823929,
+    "lat": 27.6528358,
+    "ele": 3579,
+    "time": "2026-06-03T09:19:26Z"
+  }
+]

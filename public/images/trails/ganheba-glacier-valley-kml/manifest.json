@@ -1,0 +1,164 @@
+[
+  {
+    "index": 1,
+    "filename": "ganheba-photo-001.jpg",
+    "name": "标注点1",
+    "lng": 100.221016,
+    "lat": 27.021462,
+    "ele": 2765,
+    "time": "2025-06-05 10:29:55"
+  },
+  {
+    "index": 2,
+    "filename": "ganheba-photo-002.jpg",
+    "name": "标注点0",
+    "lng": 100.221016,
+    "lat": 27.021462,
+    "ele": 2765,
+    "time": "2025-06-05 10:29:55"
+  },
+  {
+    "index": 3,
+    "filename": "ganheba-photo-003.jpg",
+    "name": "标注点2",
+    "lng": 100.22062,
+    "lat": 27.021545,
+    "ele": 2753,
+    "time": "2025-06-05 10:31:31"
+  },
+  {
+    "index": 4,
+    "filename": "ganheba-photo-004.jpg",
+    "name": "停车场起点",
+    "lng": 100.220616,
+    "lat": 27.021546,
+    "ele": 2753,
+    "time": "2025-06-05 10:31:40"
+  },
+  {
+    "index": 5,
+    "filename": "ganheba-photo-005.jpg",
+    "name": "标注点3",
+    "lng": 100.210572,
+    "lat": 27.047558,
+    "ele": 3254,
+    "time": "2025-06-05 14:14:45"
+  },
+  {
+    "index": 6,
+    "filename": "ganheba-photo-006.jpg",
+    "name": "标注点4",
+    "lng": 100.209183,
+    "lat": 27.049039,
+    "ele": 3269,
+    "time": "2025-06-05 14:35:06"
+  },
+  {
+    "index": 7,
+    "filename": "ganheba-photo-007.jpg",
+    "name": "标注点5",
+    "lng": 100.206825,
+    "lat": 27.056586,
+    "ele": 3459,
+    "time": "2025-06-05 15:22:56"
+  },
+  {
+    "index": 8,
+    "filename": "ganheba-photo-008.jpg",
+    "name": "标注点6",
+    "lng": 100.209205,
+    "lat": 27.062789,
+    "ele": 3561,
+    "time": "2025-06-05 16:02:09"
+  },
+  {
+    "index": 9,
+    "filename": "ganheba-photo-009.jpg",
+    "name": "标注点7",
+    "lng": 100.210137,
+    "lat": 27.064705,
+    "ele": 3658,
+    "time": "2025-06-05 16:47:27"
+  },
+  {
+    "index": 10,
+    "filename": "ganheba-photo-010.jpg",
+    "name": "标注点8",
+    "lng": 100.21132,
+    "lat": 27.064028,
+    "ele": 3635,
+    "time": "2025-06-05 17:05:02"
+  },
+  {
+    "index": 11,
+    "filename": "ganheba-photo-011.jpg",
+    "name": "标注点9",
+    "lng": 100.226578,
+    "lat": 27.072114,
+    "ele": 3502,
+    "time": "2025-06-05 18:20:03"
+  },
+  {
+    "index": 12,
+    "filename": "ganheba-photo-012.jpg",
+    "name": "标注点10",
+    "lng": 100.229933,
+    "lat": 27.074575,
+    "ele": 3433,
+    "time": "2025-06-05 18:39:22"
+  },
+  {
+    "index": 13,
+    "filename": "ganheba-photo-013.jpg",
+    "name": "标注点11",
+    "lng": 100.239953,
+    "lat": 27.070106,
+    "ele": 3229,
+    "time": "2025-06-05 20:03:27"
+  },
+  {
+    "index": 14,
+    "filename": "ganheba-photo-014.jpg",
+    "name": "标注点12",
+    "lng": 100.241538,
+    "lat": 27.070703,
+    "ele": 3209,
+    "time": "2025-06-05 20:06:41"
+  },
+  {
+    "index": 15,
+    "filename": "ganheba-photo-015.jpg",
+    "name": "标注点13",
+    "lng": 100.241538,
+    "lat": 27.070703,
+    "ele": 3209,
+    "time": "2025-06-05 20:06:42"
+  },
+  {
+    "index": 16,
+    "filename": "ganheba-photo-016.jpg",
+    "name": "标注点14",
+    "lng": 100.241638,
+    "lat": 27.070744,
+    "ele": 3209,
+    "time": "2025-06-05 20:07:37"
+  },
+  {
+    "index": 17,
+    "filename": "ganheba-photo-017.jpg",
+    "name": "标注点15",
+    "lng": 100.241645,
+    "lat": 27.070744,
+    "ele": 3209,
+    "time": "2025-06-05 20:07:41"
+  },
+  {
+    "index": 18,
+    "filename": "ganheba-photo-018.jpg",
+    "name": "标注点16",
+    "lng": 100.25463,
+    "lat": 27.078475,
+    "ele": 3221,
+    "time": "2025-06-05 20:41:30"
+  }
+]

@@ -127,6 +127,22 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
   };
 
   const yunnanCount = items.filter((i) => i.trail.province_en === "Yunnan").length;
+  const yubengSeriesItems = useMemo(
+    () =>
+      items
+        .filter((i) => i.series?.slug === "yubeng-valley-series")
+        .sort((a, b) => (a.series?.order ?? 0) - (b.series?.order ?? 0)),
+    [items],
+  );
+  const yubengTotalKm = useMemo(
+    () =>
+      Number(
+        yubengSeriesItems
+          .reduce((acc, i) => acc + i.trail.distance_km, 0)
+          .toFixed(1),
+      ),
+    [yubengSeriesItems],
+  );
 
   return (
     <main className="bg-white">
@@ -298,7 +314,7 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
               <strong className="font-mono text-[#1C201C]">
                 {filteredItems.length}
               </strong>{" "}
-              legally open pilot routes · 0 wild or closed routes indexed
+              audited Yunnan trails · closure &amp; restriction alerts marked
             </p>
           </div>
           <Link
@@ -340,6 +356,85 @@ export function HomeDiscoveryClient({ items }: HomeDiscoveryClientProps) {
           </div>
         )}
       </section>
+
+      {/* Yubeng Valley Series Showcase */}
+      {yubengSeriesItems.length > 0 && (
+        <section className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6 lg:pb-12">
+          <div className="rounded-3xl border border-[#E2E4DD] bg-[#F6F6F3] p-5 sm:p-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2C5601] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                  Trail Series · {yubengSeriesItems.length} Routes
+                </span>
+                <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#1C201C]">
+                  Yubeng Valley Series{" "}
+                  <span className="font-cjk text-lg font-semibold text-[#555D56]">
+                    雨崩徒步系列
+                  </span>
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm text-[#555D56]">
+                  Six Meili Snow Mountain routes ({yubengTotalKm} km total) —
+                  Parts 1–3 are open; Parts 4–6 carry active undeveloped-area
+                  closure warnings.
+                </p>
+              </div>
+              <Link
+                href="/trails?q=Yubeng"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white px-4 py-2 text-xs font-bold text-[#1C201C] transition hover:border-[#2C5601] hover:bg-[#E9F2DF] sm:text-sm"
+              >
+                <span>View Series on Map</span>
+                <ArrowRight className="h-4 w-4 text-[#2C5601]" />
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {yubengSeriesItems.map((item) => (
+                <Link
+                  key={item.trail.id}
+                  href={`/trails/${item.trail.slug}`}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-white transition hover:border-[#2C5601] hover:shadow-md"
+                >
+                  <div className="relative h-40 w-full overflow-hidden bg-[#EFEFE9]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.heroImage}
+                      alt={item.heroAlt}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <span className="absolute left-3 top-3 rounded-full bg-[#1C201C]/85 px-2.5 py-1 text-[11px] font-bold text-[#A9E36F] backdrop-blur-sm">
+                      {item.series?.partLabel}
+                    </span>
+                    <span className="absolute bottom-2.5 right-3 rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#1C201C]">
+                      {item.trail.distance_km} km · {item.routeType}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <h3 className="text-base font-bold text-[#1C201C] group-hover:text-[#2C5601]">
+                        {item.trail.name_en}
+                      </h3>
+                      <p className="font-cjk text-xs font-medium text-[#555D56]">
+                        {item.trail.name_zh}
+                      </p>
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#555D56]">
+                        {item.trail.summary_en}
+                      </p>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-[#EFEFE9] pt-2.5 font-mono text-[11px] font-semibold text-[#555D56]">
+                      <span>
+                        +{item.trail.elevation_gain_m.toLocaleString()} m · Peak{" "}
+                        {item.trail.max_elevation_m.toLocaleString()} m
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#2C5601] transition group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Explore by Province Spotlight */}
       <section className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6 lg:pb-12">

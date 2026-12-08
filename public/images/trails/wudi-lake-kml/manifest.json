@@ -1,0 +1,461 @@
+[
+  {
+    "index": 1,
+    "filename": "wudi-photo-01.jpg",
+    "name": "起点停车场",
+    "lng": 99.976862,
+    "lat": 28.249487,
+    "ele": 3874.4,
+    "time": "2026-09-25 11:15:53"
+  },
+  {
+    "index": 2,
+    "filename": "wudi-photo-02.jpg",
+    "name": "右转 沿游步道走",
+    "lng": 99.975145,
+    "lat": 28.2484,
+    "ele": 3847.6,
+    "time": "2026-09-25 11:18:19"
+  },
+  {
+    "index": 3,
+    "filename": "wudi-photo-03.jpg",
+    "name": "无底湖",
+    "lng": 99.974487,
+    "lat": 28.249033,
+    "ele": 3844.4,
+    "time": "2026-09-25 11:19:53"
+  },
+  {
+    "index": 4,
+    "filename": "wudi-photo-04.jpg",
+    "name": "风景点",
+    "lng": 99.973687,
+    "lat": 28.250222,
+    "ele": 3844.9,
+    "time": "2026-09-25 11:24:42"
+  },
+  {
+    "index": 5,
+    "filename": "wudi-photo-05.jpg",
+    "name": "右转",
+    "lng": 99.972795,
+    "lat": 28.251203,
+    "ele": 3839,
+    "time": "2026-09-25 11:26:20"
+  },
+  {
+    "index": 6,
+    "filename": "wudi-photo-06.jpg",
+    "name": "走机耕道",
+    "lng": 99.97197,
+    "lat": 28.252055,
+    "ele": 3842.2,
+    "time": "2026-09-25 11:27:55"
+  },
+  {
+    "index": 7,
+    "filename": "wudi-photo-07.jpg",
+    "name": "牧民房",
+    "lng": 99.969863,
+    "lat": 28.252272,
+    "ele": 3847.4,
+    "time": "2026-09-25 11:30:15"
+  },
+  {
+    "index": 8,
+    "filename": "wudi-photo-08.jpg",
+    "name": "风景点",
+    "lng": 99.96888,
+    "lat": 28.252005,
+    "ele": 3848.3,
+    "time": "2026-09-25 11:31:32"
+  },
+  {
+    "index": 9,
+    "filename": "wudi-photo-09.jpg",
+    "name": "右转过木桥",
+    "lng": 99.967553,
+    "lat": 28.251205,
+    "ele": 3843.9,
+    "time": "2026-09-25 11:33:16"
+  },
+  {
+    "index": 10,
+    "filename": "wudi-photo-10.jpg",
+    "name": "直行进山 爬升368",
+    "lng": 99.965722,
+    "lat": 28.251525,
+    "ele": 3839.9,
+    "time": "2026-09-25 11:35:21"
+  },
+  {
+    "index": 11,
+    "filename": "wudi-photo-11.jpg",
+    "name": "回看",
+    "lng": 99.964822,
+    "lat": 28.251537,
+    "ele": 3863.7,
+    "time": "2026-09-25 11:37:55"
+  },
+  {
+    "index": 12,
+    "filename": "wudi-photo-12.jpg",
+    "name": "爬升",
+    "lng": 99.963713,
+    "lat": 28.251917,
+    "ele": 3896.9,
+    "time": "2026-09-25 11:41:17"
+  },
+  {
+    "index": 13,
+    "filename": "wudi-photo-13.jpg",
+    "name": "小松鼠",
+    "lng": 99.963387,
+    "lat": 28.251847,
+    "ele": 3905.5,
+    "time": "2026-09-25 11:42:21"
+  },
+  {
+    "index": 14,
+    "filename": "wudi-photo-14.jpg",
+    "name": "休息区",
+    "lng": 99.961945,
+    "lat": 28.251708,
+    "ele": 3946.3,
+    "time": "2026-09-25 11:46:19"
+  },
+  {
+    "index": 15,
+    "filename": "wudi-photo-15.jpg",
+    "name": "爬升",
+    "lng": 99.960153,
+    "lat": 28.251708,
+    "ele": 3998.1,
+    "time": "2026-09-25 11:53:10"
+  },
+  {
+    "index": 16,
+    "filename": "wudi-photo-16.jpg",
+    "name": "沿途风景",
+    "lng": 99.959075,
+    "lat": 28.251763,
+    "ele": 4026.9,
+    "time": "2026-09-25 11:58:04"
+  },
+  {
+    "index": 17,
+    "filename": "wudi-photo-17.jpg",
+    "name": "两边都可以走",
+    "lng": 99.958328,
+    "lat": 28.251522,
+    "ele": 4055.9,
+    "time": "2026-09-25 12:00:48"
+  },
+  {
+    "index": 18,
+    "filename": "wudi-photo-18.jpg",
+    "name": "过木桥",
+    "lng": 99.9579,
+    "lat": 28.251628,
+    "ele": 4072.2,
+    "time": "2026-09-25 12:06:22"
+  },
+  {
+    "index": 19,
+    "filename": "wudi-photo-19.jpg",
+    "name": "休息区",
+    "lng": 99.957183,
+    "lat": 28.250962,
+    "ele": 4100.1,
+    "time": "2026-09-25 12:11:47"
+  },
+  {
+    "index": 20,
+    "filename": "wudi-photo-20.jpg",
+    "name": "水源",
+    "lng": 99.955963,
+    "lat": 28.250333,
+    "ele": 4128.9,
+    "time": "2026-09-25 12:15:19"
+  },
+  {
+    "index": 21,
+    "filename": "wudi-photo-21.jpg",
+    "name": "左转 走大路",
+    "lng": 99.955017,
+    "lat": 28.249558,
+    "ele": 4169.5,
+    "time": "2026-09-25 12:20:11"
+  },
+  {
+    "index": 22,
+    "filename": "wudi-photo-22.jpg",
+    "name": "打卡点",
+    "lng": 99.955375,
+    "lat": 28.248912,
+    "ele": 4171.8,
+    "time": "2026-09-25 12:27:28"
+  },
+  {
+    "index": 23,
+    "filename": "wudi-photo-23.jpg",
+    "name": "回看小湖",
+    "lng": 99.955428,
+    "lat": 28.247838,
+    "ele": 4188.4,
+    "time": "2026-09-25 12:34:57"
+  },
+  {
+    "index": 24,
+    "filename": "wudi-photo-24.jpg",
+    "name": "杜鹃",
+    "lng": 99.955987,
+    "lat": 28.246888,
+    "ele": 4202.2,
+    "time": "2026-09-25 12:37:25"
+  },
+  {
+    "index": 25,
+    "filename": "wudi-photo-25.jpg",
+    "name": "海拔最高点",
+    "lng": 99.956275,
+    "lat": 28.246217,
+    "ele": 4207,
+    "time": "2026-09-25 12:39:00"
+  },
+  {
+    "index": 26,
+    "filename": "wudi-photo-26.jpg",
+    "name": "两边都可以走",
+    "lng": 99.956392,
+    "lat": 28.245433,
+    "ele": 4188.2,
+    "time": "2026-09-25 12:40:29"
+  },
+  {
+    "index": 27,
+    "filename": "wudi-photo-27.jpg",
+    "name": "二湖全景",
+    "lng": 99.956162,
+    "lat": 28.245205,
+    "ele": 4188.9,
+    "time": "2026-09-25 12:46:48"
+  },
+  {
+    "index": 28,
+    "filename": "wudi-photo-28.jpg",
+    "name": "左转 走小路下降",
+    "lng": 99.955795,
+    "lat": 28.245183,
+    "ele": 4185.7,
+    "time": "2026-09-25 12:49:45"
+  },
+  {
+    "index": 29,
+    "filename": "wudi-photo-29.jpg",
+    "name": "路口 休息区",
+    "lng": 99.95623,
+    "lat": 28.2446,
+    "ele": 4152.4,
+    "time": "2026-09-25 12:52:13"
+  },
+  {
+    "index": 30,
+    "filename": "wudi-photo-30.jpg",
+    "name": "近看二湖",
+    "lng": 99.956038,
+    "lat": 28.243997,
+    "ele": 4134.6,
+    "time": "2026-09-25 13:05:08"
+  },
+  {
+    "index": 31,
+    "filename": "wudi-photo-31.jpg",
+    "name": "下降",
+    "lng": 99.957008,
+    "lat": 28.244938,
+    "ele": 4138.2,
+    "time": "2026-09-25 13:13:00"
+  },
+  {
+    "index": 32,
+    "filename": "wudi-photo-32.jpg",
+    "name": "童话世界",
+    "lng": 99.957987,
+    "lat": 28.246608,
+    "ele": 4103.1,
+    "time": "2026-09-25 13:17:43"
+  },
+  {
+    "index": 33,
+    "filename": "wudi-photo-33.jpg",
+    "name": "无底湖全景",
+    "lng": 99.958397,
+    "lat": 28.247083,
+    "ele": 4092.2,
+    "time": "2026-09-25 13:19:23"
+  },
+  {
+    "index": 34,
+    "filename": "wudi-photo-34.jpg",
+    "name": "走右边下山",
+    "lng": 99.958283,
+    "lat": 28.24698,
+    "ele": 4093,
+    "time": "2026-09-25 13:20:50"
+  },
+  {
+    "index": 35,
+    "filename": "wudi-photo-35.jpg",
+    "name": "休息区",
+    "lng": 99.958717,
+    "lat": 28.246342,
+    "ele": 4065.8,
+    "time": "2026-09-25 13:22:24"
+  },
+  {
+    "index": 36,
+    "filename": "wudi-photo-36.jpg",
+    "name": "休息区",
+    "lng": 99.959488,
+    "lat": 28.24642,
+    "ele": 4015.3,
+    "time": "2026-09-25 13:24:37"
+  },
+  {
+    "index": 37,
+    "filename": "wudi-photo-37.jpg",
+    "name": "连续过木桥",
+    "lng": 99.960122,
+    "lat": 28.246225,
+    "ele": 3983.1,
+    "time": "2026-09-25 13:26:43"
+  },
+  {
+    "index": 38,
+    "filename": "wudi-photo-38.jpg",
+    "name": "原始森林",
+    "lng": 99.96135,
+    "lat": 28.246775,
+    "ele": 3927.3,
+    "time": "2026-09-25 13:29:23"
+  },
+  {
+    "index": 39,
+    "filename": "wudi-photo-39.jpg",
+    "name": "过桥",
+    "lng": 99.96125,
+    "lat": 28.248178,
+    "ele": 3883.5,
+    "time": "2026-09-25 13:35:14"
+  },
+  {
+    "index": 40,
+    "filename": "wudi-photo-40.jpg",
+    "name": "水源",
+    "lng": 99.961525,
+    "lat": 28.248692,
+    "ele": 3863.3,
+    "time": "2026-09-25 13:36:34"
+  },
+  {
+    "index": 41,
+    "filename": "wudi-photo-41.jpg",
+    "name": "达到景区",
+    "lng": 99.962713,
+    "lat": 28.249147,
+    "ele": 3850.5,
+    "time": "2026-09-25 13:38:43"
+  },
+  {
+    "index": 42,
+    "filename": "wudi-photo-42.jpg",
+    "name": "过桥 不走回头路",
+    "lng": 99.963378,
+    "lat": 28.248883,
+    "ele": 3848.3,
+    "time": "2026-09-25 13:39:59"
+  },
+  {
+    "index": 43,
+    "filename": "wudi-photo-43.jpg",
+    "name": "休息区",
+    "lng": 99.963783,
+    "lat": 28.248313,
+    "ele": 3845.1,
+    "time": "2026-09-25 13:40:52"
+  },
+  {
+    "index": 44,
+    "filename": "wudi-photo-44.jpg",
+    "name": "沿游步道走",
+    "lng": 99.965338,
+    "lat": 28.248147,
+    "ele": 3852.6,
+    "time": "2026-09-25 13:42:45"
+  },
+  {
+    "index": 45,
+    "filename": "wudi-photo-45.jpg",
+    "name": "好多游客",
+    "lng": 99.968772,
+    "lat": 28.248242,
+    "ele": 3854.7,
+    "time": "2026-09-25 13:46:26"
+  },
+  {
+    "index": 46,
+    "filename": "wudi-photo-46.jpg",
+    "name": "无底湖",
+    "lng": 99.970763,
+    "lat": 28.248195,
+    "ele": 3856,
+    "time": "2026-09-25 13:48:36"
+  },
+  {
+    "index": 47,
+    "filename": "wudi-photo-47.jpg",
+    "name": "休息区",
+    "lng": 99.97277,
+    "lat": 28.247697,
+    "ele": 3867.2,
+    "time": "2026-09-25 13:51:43"
+  },
+  {
+    "index": 48,
+    "filename": "wudi-photo-48.jpg",
+    "name": "无底湖",
+    "lng": 99.974547,
+    "lat": 28.24745,
+    "ele": 3844.8,
+    "time": "2026-09-25 13:53:34"
+  },
+  {
+    "index": 49,
+    "filename": "wudi-photo-49.jpg",
+    "name": "过桥",
+    "lng": 99.97512,
+    "lat": 28.247447,
+    "ele": 3841,
+    "time": "2026-09-25 13:54:33"
+  },
+  {
+    "index": 50,
+    "filename": "wudi-photo-50.jpg",
+    "name": "卫生间 商店",
+    "lng": 99.975967,
+    "lat": 28.248537,
+    "ele": 3851.5,
+    "time": "2026-09-25 13:56:36"
+  },
+  {
+    "index": 51,
+    "filename": "wudi-photo-51.jpg",
+    "name": "结束",
+    "lng": 99.977028,
+    "lat": 28.249317,
+    "ele": 3876.9,
+    "time": "2026-09-25 13:59:41"
+  }
+]

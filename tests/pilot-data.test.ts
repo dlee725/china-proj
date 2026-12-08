@@ -7,19 +7,43 @@ describe("Pilot dataset integrity", () => {
     expect(parsed.success).toBe(true);
   });
 
-  it("includes both active Yunnan pilot destinations: Tiger Leaping Gorge and Yubeng Village", () => {
+  it("includes Tiger Leaping Gorge, Wudi Lake, all 6 Yubeng routes, and 8 imported Yunnan KML routes", () => {
     const slugs = PILOT_DATASET.trails.map((t) => t.slug);
     expect(slugs).toContain("tiger-leaping-gorge-high-trail");
-    expect(slugs).toContain("yubeng-village-meili-basecamp");
+    expect(slugs).toContain("wudi-lake-alpine-loop");
+    expect(slugs).toContain("yubeng-sacred-waterfall");
+    expect(slugs).toContain("yubeng-ninong-canyon");
+    expect(slugs).toContain("yubeng-xidang-access");
+    expect(slugs).toContain("yubeng-ice-lake");
+    expect(slugs).toContain("yubeng-nise-route");
+    expect(slugs).toContain("yubeng-sacred-lake");
+    expect(slugs).toContain("nanjiluo-alpine-lakes");
+    expect(slugs).toContain("abuji-tso-traverse");
+    expect(slugs).toContain("haba-black-lake");
+    expect(slugs).toContain("ganheba-glacier-valley");
+    expect(slugs).toContain("meili-north-slope");
+    expect(slugs).toContain("qianhu-mountain-lakes");
+    expect(slugs).toContain("pudacuo-niru-trail");
+    expect(slugs).toContain("kongque-mountain-pass");
     expect(slugs).not.toContain("huangshan-west-sea-loop");
   });
 
-  it("ensures every pilot trail is legally open, published, and WGS-84 compliant", () => {
+  it("ensures every pilot trail is non-permanent, WGS-84 compliant, and restricted routes carry blocking alerts", () => {
     for (const trail of PILOT_DATASET.trails) {
       expect(trail.crs).toBe("EPSG:4326");
-      expect(["open", "seasonal_open"]).toContain(trail.route_status);
+      expect(trail.route_status).not.toBe("closed_permanent");
       expect(trail.is_published).toBe(true);
       expect(trail.compliance_verified_at).not.toBeNull();
+
+      if (
+        trail.route_status === "closed_temporary" ||
+        trail.route_status === "wild_unrestored"
+      ) {
+        const hasBlocking = PILOT_DATASET.permits_and_alerts.some(
+          (a) => a.trail_id === trail.id && a.is_blocking,
+        );
+        expect(hasBlocking).toBe(true);
+      }
     }
   });
 

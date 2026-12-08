@@ -56,26 +56,20 @@ export const TrailSchema = z
       });
     }
 
-    if (
-      trail.is_published &&
-      (trail.route_status === "closed_permanent" || trail.route_status === "wild_unrestored")
-    ) {
+    if (trail.is_published && trail.route_status === "closed_permanent") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["is_published"],
-        message: "Closed permanent or unrestored wild routes cannot be published",
+        message: "Permanently closed routes cannot be published",
       });
     }
 
-    if (
-      trail.is_published &&
-      (trail.route_status === "closed_temporary" || trail.compliance_verified_at === null)
-    ) {
+    if (trail.is_published && trail.compliance_verified_at === null) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["compliance_verified_at"],
         message:
-          "Published trails must have open or seasonal_open status and a compliance_verified_at timestamp",
+          "Published trails must have a compliance_verified_at timestamp",
       });
     }
   });

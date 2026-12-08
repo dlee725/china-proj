@@ -41,10 +41,34 @@ export function SiteFooter() {
                 </li>
                 <li>
                   <Link
-                    href="/trails/yubeng-village-meili-basecamp"
+                    href="/trails/wudi-lake-alpine-loop"
                     className="hover:text-[#2C5601] hover:underline"
                   >
-                    Yubeng Village Alpine Trails
+                    Wudi Lake Alpine Loop
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/trails/yubeng-xidang-access"
+                    className="hover:text-[#2C5601] hover:underline"
+                  >
+                    Yubeng Part 1: Xidang Access
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/trails/yubeng-sacred-waterfall"
+                    className="hover:text-[#2C5601] hover:underline"
+                  >
+                    Yubeng Part 2: Sacred Waterfall
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/trails/yubeng-ninong-canyon"
+                    className="hover:text-[#2C5601] hover:underline"
+                  >
+                    Yubeng Part 3: Ninong Canyon
                   </Link>
                 </li>
               </ul>

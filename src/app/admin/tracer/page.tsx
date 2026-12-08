@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getCatalogItems } from "@/lib/catalog";
 import { getPublicTrailBySlug } from "@/lib/store/concierge-store";
 import {
   OsmTrailTracer,
@@ -14,22 +15,19 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function AdminTracerPage() {
-  const slugs = [
-    { slug: "tiger-leaping-gorge-high-trail", label: "Tiger Leaping Gorge" },
-    { slug: "yubeng-village-meili-basecamp", label: "Yubeng Village" },
-  ];
+  const catalog = getCatalogItems();
 
   const presets: BuiltInReferencePreset[] = [];
-  for (const item of slugs) {
-    const detail = getPublicTrailBySlug(item.slug);
+  for (const item of catalog) {
+    const detail = getPublicTrailBySlug(item.trail.slug);
     if (!detail) continue;
     const pts = detail.stages.flatMap((s) =>
       s.track_geom.coordinates.map(([lng, lat, ele]) => ({ lng, lat, ele })),
     );
     if (pts.length >= 2) {
       presets.push({
-        slug: item.slug,
-        label: item.label,
+        slug: item.trail.slug,
+        label: item.trail.name_en,
         points: pts,
       });
     }

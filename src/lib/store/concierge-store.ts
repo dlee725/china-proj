@@ -168,7 +168,7 @@ export function getPublicTrailBySlug(slug: string): PublicTrailDetail | null {
     (t) =>
       t.slug === slug &&
       t.is_published &&
-      (t.route_status === "open" || t.route_status === "seasonal_open"),
+      t.route_status !== "closed_permanent",
   );
   if (!pilotTrail) return null;
 

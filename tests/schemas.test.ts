@@ -28,20 +28,21 @@ describe("Core domain Zod invariants", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects publishing unrestored wild routes or permanently closed routes", () => {
-    const wildRoute = {
-      ...PILOT_DATASET.trails[0],
-      route_status: "wild_unrestored",
-      is_published: true,
-    };
+  it("rejects publishing permanently closed routes or trails without a compliance timestamp", () => {
     const closedRoute = {
       ...PILOT_DATASET.trails[0],
       route_status: "closed_permanent",
       is_published: true,
     };
+    const unauditedRoute = {
+      ...PILOT_DATASET.trails[0],
+      route_status: "closed_temporary",
+      compliance_verified_at: null,
+      is_published: true,
+    };
 
-    expect(TrailSchema.safeParse(wildRoute).success).toBe(false);
     expect(TrailSchema.safeParse(closedRoute).success).toBe(false);
+    expect(TrailSchema.safeParse(unauditedRoute).success).toBe(false);
   });
 
   it("rejects missing or non-Chinese Simplified Chinese fields", () => {

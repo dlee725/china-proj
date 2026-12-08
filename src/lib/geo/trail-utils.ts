@@ -115,21 +115,17 @@ function escapeXml(value: string): string {
 }
 
 /**
- * Generates strict WGS-84 (EPSG:4326) GPX 1.1 XML for legally published open trails.
- * Throws if a trail is unpublished, closed permanently, or unrestored wild.
+ * Generates strict WGS-84 (EPSG:4326) GPX 1.1 XML for published trails.
+ * Throws if a trail is unpublished or permanently closed.
  */
 export function buildGpxXml(
   trail: Trail,
   stages: Stage[],
   pois: Poi[],
 ): string {
-  if (
-    !trail.is_published ||
-    trail.route_status === "closed_permanent" ||
-    trail.route_status === "wild_unrestored"
-  ) {
+  if (!trail.is_published || trail.route_status === "closed_permanent") {
     throw new Error(
-      "Cannot export GPX for unpublished, permanently closed, or unrestored wild routes.",
+      "Cannot export GPX for unpublished or permanently closed routes.",
     );
   }
 
@@ -228,4 +224,29 @@ export function formatWgs84Coords(lng: number, lat: number): string {
   const latDir = lat >= 0 ? "N" : "S";
   const lngDir = lng >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lng).toFixed(4)}° ${lngDir}`;
+}
+
+export interface RouteStatusMeta {
+  label: string;
+  isRestricted: boolean;
+}
+
+/**
+ * Maps a trail's route_status to a user-facing status label and restriction flag.
+ */
+export function getRouteStatusMeta(
+  status: Trail["route_status"],
+): RouteStatusMeta {
+  switch (status) {
+    case "open":
+      return { label: "Verified Open", isRestricted: false };
+    case "seasonal_open":
+      return { label: "Seasonal Open", isRestricted: false };
+    case "closed_temporary":
+      return { label: "Temporarily Closed", isRestricted: true };
+    case "wild_unrestored":
+      return { label: "Restricted / Undeveloped", isRestricted: true };
+    case "closed_permanent":
+      return { label: "Permanently Closed", isRestricted: true };
+  }
 }
