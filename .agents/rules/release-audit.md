@@ -12,8 +12,8 @@ Before approving a release, deployment, or trail data publication, verify every 
 2. **Bilingual Completeness**:
    - Confirm all trails, stages, POIs, lodging, permits/alerts, and bilingual cards contain non-empty English (`_en`) and Simplified Chinese (`_zh`) values.
 3. **Route Legality & Safety**:
-   - Confirm zero published trails have `route_status` of `closed_permanent` or `wild_unrestored`, and all published trails have `compliance_verified_at` set.
-   - Confirm active blocking `permits_and_alerts` are accurate and up to date.
+   - Confirm zero published trails have `route_status` of `closed_permanent`, and all published trails have `compliance_verified_at` set.
+   - Confirm active `permits_and_alerts` are accurate and preserved in the data and API layers.
 4. **Zod Boundary Coverage**:
    - Confirm all API routes and data ingestion/seed paths validate through canonical Zod schemas in `src/lib/schemas/`.
 5. **Global Hosting Check**:

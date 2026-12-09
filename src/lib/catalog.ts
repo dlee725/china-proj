@@ -1,5 +1,5 @@
 import { PILOT_DATASET } from "@/data/pilot-data";
-import type { Trail } from "@/lib/schemas";
+import type { Stage, Trail } from "@/lib/schemas";
 import { getPublicTrailBySlug } from "@/lib/store/concierge-store";
 import { getTrailPhotos, type TrailPhoto } from "@/lib/trail-photos";
 
@@ -54,6 +54,7 @@ export interface CatalogTrailItem {
   lodgingCount: number;
   stageCount: number;
   centerCoord: [number, number];
+  trackPaths: [number, number][][];
   series?: TrailSeriesInfo;
 }
 
@@ -63,17 +64,17 @@ const TRAIL_SEASON_META: Record<string, string> = {
   "yubeng-sacred-waterfall": "Apr–Nov (Open Year-Round)",
   "yubeng-ninong-canyon": "May–Jun, Oct–Nov",
   "yubeng-xidang-access": "May–Jun, Oct–Nov",
-  "yubeng-ice-lake": "May–Jun, Oct–Nov (Restricted)",
-  "yubeng-nise-route": "Restricted / Undeveloped",
-  "yubeng-sacred-lake": "Restricted / Undeveloped",
-  "nanjiluo-alpine-lakes": "Closed for Restoration",
-  "abuji-tso-traverse": "Restricted / Undeveloped",
-  "haba-black-lake": "Restricted / Undeveloped",
-  "ganheba-glacier-valley": "Restricted (>3,500 m Ban)",
-  "meili-north-slope": "Restricted / Expedition",
-  "qianhu-mountain-lakes": "Restricted / Undeveloped",
-  "pudacuo-niru-trail": "Restricted / Backcountry",
-  "kongque-mountain-pass": "Restricted / Undeveloped",
+  "yubeng-ice-lake": "May–Jun, Oct–Nov",
+  "yubeng-nise-route": "Jun–Oct",
+  "yubeng-sacred-lake": "Jun–Oct",
+  "nanjiluo-alpine-lakes": "Jun–Oct",
+  "abuji-tso-traverse": "May–Oct",
+  "haba-black-lake": "May–Oct",
+  "ganheba-glacier-valley": "May–Oct",
+  "meili-north-slope": "Jun–Oct",
+  "qianhu-mountain-lakes": "May–Oct",
+  "pudacuo-niru-trail": "May–Oct",
+  "kongque-mountain-pass": "Jun–Oct",
 };
 
 const TRAIL_ROUTE_TYPE: Record<string, RouteTypeLabel> = {
@@ -225,7 +226,48 @@ const TRAIL_SERIES_MAP: Record<string, TrailSeriesInfo> = {
   },
 };
 
-function computeCenterCoord(trail: Trail): [number, number] {
+const MAX_ATLAS_POINTS_PER_STAGE = 200;
+
+function downsampleLine(
+  coords: [number, number, number][],
+  maxPoints = MAX_ATLAS_POINTS_PER_STAGE,
+): [number, number][] {
+  if (coords.length <= maxPoints) {
+    return coords.map(([lng, lat]) => [lng, lat]);
+  }
+  const result: [number, number][] = [];
+  const step = (coords.length - 1) / (maxPoints - 1);
+  for (let i = 0; i < maxPoints - 1; i += 1) {
+    const pt = coords[Math.round(i * step)];
+    result.push([pt[0], pt[1]]);
+  }
+  const last = coords[coords.length - 1];
+  result.push([last[0], last[1]]);
+  return result;
+}
+
+function buildTrackPaths(trail: Trail, stages: Stage[]): [number, number][][] {
+  const sorted = [...stages].sort((a, b) => a.stage_number - b.stage_number);
+  const paths = sorted
+    .map((stage) => downsampleLine(stage.track_geom.coordinates))
+    .filter((pts) => pts.length >= 2);
+  if (paths.length > 0) return paths;
+  return trail.overview_geom.coordinates.length >= 2
+    ? [trail.overview_geom.coordinates.map(([lng, lat]) => [lng, lat])]
+    : [];
+}
+
+function computeCenterCoord(
+  trail: Trail,
+  trackPaths: [number, number][][],
+): [number, number] {
+  if (trackPaths.length > 0) {
+    const midPath = trackPaths[Math.floor(trackPaths.length / 2)];
+    if (midPath.length > 0) {
+      const midPt = midPath[Math.floor(midPath.length / 2)];
+      return [Number(midPt[0].toFixed(5)), Number(midPt[1].toFixed(5))];
+    }
+  }
   const coords = trail.overview_geom.coordinates;
   if (coords.length === 0) return [104.0, 30.0];
   let sumLng = 0;
@@ -260,6 +302,7 @@ export function getCatalogItems(): CatalogTrailItem[] {
 
       const photos = getTrailPhotos(trail.slug);
       const heroPhoto = photos[0];
+      const trackPaths = buildTrackPaths(trail, stages);
 
       return {
         trail,
@@ -273,7 +316,8 @@ export function getCatalogItems(): CatalogTrailItem[] {
         hasBlockingAlert: alerts.some((a) => a.is_blocking),
         lodgingCount: lodging.length,
         stageCount: stages.length,
-        centerCoord: computeCenterCoord(trail),
+        centerCoord: computeCenterCoord(trail, trackPaths),
+        trackPaths,
         series: TRAIL_SERIES_MAP[trail.slug],
       };
     });

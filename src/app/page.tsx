@@ -1,6 +1,6 @@
 import { getCatalogItems } from "@/lib/catalog";
-import { HomeDiscoveryClient } from "@/components/home/HomeDiscoveryClient";
+import { V2HomeClient } from "@/components/v2/V2HomeClient";
 
 export default function HomePage() {
-  return <HomeDiscoveryClient items={getCatalogItems()} />;
+  return <V2HomeClient items={getCatalogItems()} />;
 }

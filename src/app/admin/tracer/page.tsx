@@ -7,7 +7,7 @@ import {
 } from "@/components/tracer/OsmTrailTracer";
 
 export const metadata: Metadata = {
-  title: "OSM Trail Tracer | Cloudstep",
+  title: "OSM Trail Tracer",
   description:
     "Trace clean hiking GPX tracks directly over OpenStreetMap and OpenTopoMap with reference GPX/KML overlays.",
 };

@@ -114,6 +114,31 @@ export const CreatePrivateVendorInputSchema = PrivateVendorSchema.innerType().om
   id: true,
 });
 
+export const PreferredContactMethodSchema = z.enum([
+  "whatsapp",
+  "wechat",
+  "telegram",
+]);
+export type PreferredContactMethod = z.infer<typeof PreferredContactMethodSchema>;
+
+/**
+ * Optional transport scheduling details submitted on /trails/[slug]/book.
+ */
+export const TransportScheduleSchema = z.object({
+  include_inbound: z.boolean(),
+  inbound_origin: z.string().trim().max(120).optional().default(""),
+  inbound_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").optional(),
+  inbound_time: z.string().trim().max(20).optional().default("07:30"),
+  include_exit: z.boolean(),
+  exit_destination: z.string().trim().max(120).optional().default(""),
+  exit_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD").optional(),
+  exit_time: z.string().trim().max(20).optional().default("15:30"),
+  vehicle_preference: z.string().trim().max(120).optional().default(""),
+  luggage_forwarding: z.boolean().optional().default(false),
+});
+
+export type TransportSchedule = z.infer<typeof TransportScheduleSchema>;
+
 /**
  * Public write-only concierge booking intake payload.
  */
@@ -127,6 +152,7 @@ export const ConciergeIntakeInputSchema = z
     room_preferences: z.string().trim().min(2).max(300),
     special_requests: z.string().trim().max(500).optional().default(""),
     fulfillment_channel: FulfillmentChannelSchema.default("pay_at_property_hold"),
+    transport_plan: TransportScheduleSchema.optional(),
     traveler: z.object({
       full_name: z.string().trim().min(2).max(120),
       passport_number: z.string().trim().min(5).max(32),
@@ -137,6 +163,12 @@ export const ConciergeIntakeInputSchema = z
         .regex(/^[A-Z]{2}$/, "Use 2-letter ISO country code (e.g. US, GB, AU)"),
       passport_expiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD"),
       contact_email: z.string().trim().email(),
+      phone_number: z
+        .union([z.string().trim().min(5).max(32), z.literal("")])
+        .optional()
+        .default(""),
+      preferred_contact_method:
+        PreferredContactMethodSchema.optional().default("whatsapp"),
     }),
   })
   .superRefine((input, ctx) => {

@@ -169,7 +169,7 @@ export function buildTracedGpxXml(params: {
     .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Cloudstep OSM Trail Tracer"
+<gpx version="1.1" creator="GoYonder OSM Trail Tracer"
   xmlns="http://www.topografix.com/GPX/1/1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">

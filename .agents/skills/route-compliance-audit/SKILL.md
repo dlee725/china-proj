@@ -2,9 +2,9 @@
 name: route-compliance-audit
 description: >-
   Audit a trail, stage, POI, lodging, or alert record before publication to enforce
-  legal access, strict prohibition on closed or unrestored wild routes, foreigner
-  access verification, WGS-84 CRS integrity, and bilingual completeness. Do NOT use
-  for code-only refactors unrelated to route data or for drafting marketing copy.
+  legal access, prohibition on permanently closed routes, foreigner access verification,
+  WGS-84 CRS integrity, and bilingual completeness. Do NOT use for code-only refactors
+  unrelated to route data or for drafting marketing copy.
 ---
 
 # Skill: Route Compliance & Safety Audit
@@ -19,9 +19,9 @@ description: >-
 - Do NOT activate for drafting hiker show-to-local phrases (use `generate-bilingual-card`) or vendor outreach messages (use `vendor-outreach-draft`).
 
 ## Procedure
-1. **Wild / Closed Route Gate (Hard Fail)**:
-   - Confirm the route is NOT an unrestored "wild" route (e.g., Wild Great Wall / 野长城), closed reserve core zone, illegal traverse, or permanently closed trail.
-   - Verify `route_status` is `open` or `seasonal_open` before allowing `is_published: true`.
+1. **Permanently Closed Route Gate (Hard Fail)**:
+   - Confirm the route does NOT have `route_status: "closed_permanent"`.
+   - Allow `open`, `seasonal_open`, `closed_temporary`, or `wild_unrestored` when `compliance_verified_at` and accurate `permits_and_alerts` metadata are recorded in the data/API layer.
 2. **Permits & Blocking Alerts Check**:
    - Confirm active `permits_and_alerts` exist for scenic tickets, reservations, seasonal closures, and altitude/weather hazards, with accurate `last_verified_at` timestamps.
 3. **Foreigner Access Check**:

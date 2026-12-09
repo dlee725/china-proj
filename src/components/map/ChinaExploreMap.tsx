@@ -1,17 +1,33 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import {
-  AlertTriangle,
   ArrowRight,
+  Layers,
   Minus,
   Plus,
   RotateCcw,
   X,
 } from "lucide-react";
 import type { CatalogTrailItem } from "@/lib/catalog";
+import type { Trail } from "@/lib/schemas";
 import { formatWgs84Coords, getDifficultyMeta } from "@/lib/geo/trail-utils";
+
+function getDifficultyColor(difficulty: Trail["difficulty"]): string {
+  switch (difficulty) {
+    case "easy":
+      return "#2E7D32";
+    case "moderate":
+      return "#1D6FA5";
+    case "challenging":
+      return "#B82929";
+    case "strenuous":
+      return "#2A2F2A";
+  }
+}
 
 interface ChinaExploreMapProps {
   items: CatalogTrailItem[];
@@ -19,81 +35,102 @@ interface ChinaExploreMapProps {
   selectedSlug: string | null;
   onHoverSlug: (slug: string | null) => void;
   onSelectSlug: (slug: string | null) => void;
+  trailHrefPrefix?: string;
+  topLeftSlot?: React.ReactNode;
+  topControlsClassName?: string;
 }
 
-const SVG_W = 800;
-const SVG_H = 540;
+type BasemapStyle = "topo" | "street";
 
-// Frame China's pilot hiking corridor cleanly in WGS-84 (EPSG:4326)
-const BASE_BOUNDS = {
-  minLng: 92.5,
-  maxLng: 123.5,
-  minLat: 21.0,
-  maxLat: 36.5,
-};
-
-const COS_REF_LAT = Math.cos((29.0 * Math.PI) / 180);
-
-function projectWgs84(lng: number, lat: number): [number, number] {
-  const spanLng = (BASE_BOUNDS.maxLng - BASE_BOUNDS.minLng) * COS_REF_LAT;
-  const spanLat = BASE_BOUNDS.maxLat - BASE_BOUNDS.minLat;
-  const scale = Math.min((SVG_W - 72) / spanLng, (SVG_H - 72) / spanLat);
-
-  const centerX = SVG_W / 2;
-  const centerY = SVG_H / 2;
-  const midLng = (BASE_BOUNDS.minLng + BASE_BOUNDS.maxLng) / 2;
-  const midLat = (BASE_BOUNDS.minLat + BASE_BOUNDS.maxLat) / 2;
-
-  const x = centerX + (lng - midLng) * COS_REF_LAT * scale;
-  const y = centerY - (lat - midLat) * scale;
-  return [x, y];
+function createRasterStyle(basemap: BasemapStyle): maplibregl.StyleSpecification {
+  const isTopo = basemap === "topo";
+  return {
+    version: 8,
+    sources: {
+      basemap: {
+        type: "raster",
+        tiles: isTopo
+          ? [
+              "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
+              "https://b.tile.opentopomap.org/{z}/{x}/{y}.png",
+              "https://c.tile.opentopomap.org/{z}/{x}/{y}.png",
+            ]
+          : ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        maxzoom: isTopo ? 17 : 19,
+        attribution: isTopo
+          ? "© OpenStreetMap contributors · © OpenTopoMap (CC-BY-SA)"
+          : "© OpenStreetMap contributors",
+      },
+    },
+    layers: [
+      {
+        id: "basemap-layer",
+        type: "raster",
+        source: "basemap",
+      },
+    ],
+  };
 }
 
-// Simplified WGS-84 landmass / topographic corridor outlines for offline rendering
-const CHINA_SILHOUETTE_COORDS: [number, number][] = [
-  [75.5, 39.5],
-  [82.0, 44.5],
-  [91.0, 45.2],
-  [97.5, 42.5],
-  [109.0, 42.0],
-  [120.0, 49.5],
-  [126.5, 49.5],
-  [132.5, 45.0],
-  [129.0, 41.5],
-  [122.0, 39.5],
-  [119.5, 39.0],
-  [121.8, 37.2],
-  [120.2, 35.4],
-  [121.8, 31.2],
-  [121.5, 29.5],
-  [120.0, 26.2],
-  [117.5, 23.8],
-  [113.8, 22.2],
-  [110.2, 20.5],
-  [108.0, 21.5],
-  [103.5, 22.6],
-  [100.5, 21.4],
-  [98.0, 24.5],
-  [96.5, 28.2],
-  [91.5, 27.6],
-  [85.0, 28.5],
-  [79.5, 31.8],
-  [75.5, 36.8],
-  [75.5, 39.5],
-];
+function collectItemsCoords(items: CatalogTrailItem[]): [number, number][] {
+  const coords: [number, number][] = [];
+  for (const item of items) {
+    coords.push(item.centerCoord);
+    const paths =
+      item.trackPaths.length > 0
+        ? item.trackPaths
+        : [item.trail.overview_geom.coordinates];
+    for (const path of paths) {
+      for (const pt of path) {
+        coords.push([pt[0], pt[1]]);
+      }
+    }
+  }
+  return coords;
+}
 
-const YANGTZE_PATH_COORDS: [number, number][] = [
-  [97.2, 32.8],
-  [99.6, 28.8],
-  [100.1, 27.2],
-  [102.6, 26.8],
-  [104.8, 28.8],
-  [106.6, 29.6],
-  [111.3, 30.7],
-  [114.3, 30.6],
-  [117.6, 30.8],
-  [120.6, 31.9],
-];
+function boundsFromCoords(
+  coords: [number, number][],
+  minPad: number,
+  padRatio: number,
+): [[number, number], [number, number]] {
+  if (coords.length === 0) {
+    // Default Yunnan hiking corridor
+    return [
+      [98.4, 26.7],
+      [100.6, 28.8],
+    ];
+  }
+  let minLng = Infinity;
+  let maxLng = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  for (const [lng, lat] of coords) {
+    if (lng < minLng) minLng = lng;
+    if (lng > maxLng) maxLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  }
+  const padLng = Math.max(minPad, (maxLng - minLng) * padRatio);
+  const padLat = Math.max(minPad, (maxLat - minLat) * padRatio);
+  return [
+    [minLng - padLng, minLat - padLat],
+    [maxLng + padLng, maxLat + padLat],
+  ];
+}
+
+function computeItemsBounds(
+  items: CatalogTrailItem[],
+): [[number, number], [number, number]] {
+  return boundsFromCoords(collectItemsCoords(items), 0.12, 0.14);
+}
+
+function computeTrailBounds(
+  item: CatalogTrailItem,
+): [[number, number], [number, number]] {
+  return boundsFromCoords(collectItemsCoords([item]), 0.015, 0.22);
+}
 
 export function ChinaExploreMap({
   items,
@@ -101,381 +138,376 @@ export function ChinaExploreMap({
   selectedSlug,
   onHoverSlug,
   onSelectSlug,
+  trailHrefPrefix = "/trails",
+  topLeftSlot,
+  topControlsClassName = "left-3 top-3",
 }: ChinaExploreMapProps) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragOriginRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(
-    null,
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<Map<string, { marker: maplibregl.Marker; el: HTMLButtonElement }>>(
+    new Map(),
   );
+  const [mapReady, setMapReady] = useState(false);
+  const [basemap, setBasemap] = useState<BasemapStyle>("street");
+  const onHoverSlugRef = useRef(onHoverSlug);
+  const onSelectSlugRef = useRef(onSelectSlug);
+  useEffect(() => {
+    onHoverSlugRef.current = onHoverSlug;
+    onSelectSlugRef.current = onSelectSlug;
+  }, [onHoverSlug, onSelectSlug]);
 
   const selectedItem = useMemo(
     () => items.find((i) => i.trail.slug === selectedSlug) ?? null,
     [items, selectedSlug],
   );
 
-  const chinaPolygonPoints = useMemo(
-    () =>
-      CHINA_SILHOUETTE_COORDS.map(([lng, lat]) => projectWgs84(lng, lat).join(",")).join(
-        " ",
-      ),
-    [],
-  );
+  const bounds = useMemo(() => computeItemsBounds(items), [items]);
 
-  const yangtzePoints = useMemo(
-    () =>
-      YANGTZE_PATH_COORDS.map(([lng, lat]) => projectWgs84(lng, lat).join(",")).join(
-        " ",
-      ),
-    [],
-  );
+  const fitAll = useCallback(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.fitBounds(bounds, {
+      padding: { top: 56, right: 56, bottom: 88, left: 56 },
+      maxZoom: 12,
+      duration: 500,
+    });
+  }, [bounds]);
 
-  const graticuleLines = useMemo(() => {
-    const lats = [24, 28, 32];
-    const lngs = [95, 100, 105, 110, 115, 120];
-    return {
-      lats: lats.map((lat) => {
-        const [, y] = projectWgs84(108, lat);
-        return { lat, y };
-      }),
-      lngs: lngs.map((lng) => {
-        const [x] = projectWgs84(lng, 28);
-        return { lng, x };
-      }),
+  // Initialize MapLibre GL JS instance
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
+    const map = new maplibregl.Map({
+      container,
+      style: createRasterStyle("street"),
+      bounds,
+      fitBoundsOptions: {
+        padding: { top: 56, right: 56, bottom: 88, left: 56 },
+        maxZoom: 12,
+      },
+      attributionControl: { compact: true },
+    });
+
+    map.on("load", () => {
+      setMapReady(true);
+    });
+
+    map.on("click", (e) => {
+      const target = e.originalEvent.target as HTMLElement | null;
+      if (target && target.closest("[data-explore-pin='true']")) {
+        return;
+      }
+      if (map.getLayer("explore-trails-hit")) {
+        const hitFeatures = map.queryRenderedFeatures(e.point, {
+          layers: ["explore-trails-hit"],
+        });
+        const hitSlug = hitFeatures[0]?.properties?.slug;
+        if (typeof hitSlug === "string" && hitSlug.length > 0) {
+          onSelectSlugRef.current(hitSlug);
+          return;
+        }
+      }
+      onSelectSlugRef.current(null);
+    });
+
+    mapRef.current = map;
+    const activeMarkers = markersRef.current;
+
+    return () => {
+      activeMarkers.forEach(({ marker }) => marker.remove());
+      activeMarkers.clear();
+      map.remove();
+      mapRef.current = null;
+      setMapReady(false);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if ((e.target as HTMLElement).closest("[data-map-pin='true']")) return;
-    setIsDragging(true);
-    dragOriginRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      panX: pan.x,
-      panY: pan.y,
-    };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDragging || !dragOriginRef.current) return;
-    const dx = e.clientX - dragOriginRef.current.x;
-    const dy = e.clientY - dragOriginRef.current.y;
-    setPan({
-      x: Math.max(-240, Math.min(240, dragOriginRef.current.panX + dx)),
-      y: Math.max(-180, Math.min(180, dragOriginRef.current.panY + dy)),
+  // Switch basemap tiles (OpenTopoMap vs OpenStreetMap)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    setMapReady(false);
+    map.setStyle(createRasterStyle(basemap));
+    map.once("styledata", () => {
+      setMapReady(true);
     });
-  };
+  }, [basemap]);
 
-  const handlePointerUp = () => {
-    setIsDragging(false);
-    dragOriginRef.current = null;
-  };
+  // Render high-resolution trail lines and hit targets on the map
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
 
-  const resetView = () => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  };
+    const features: GeoJSON.Feature<GeoJSON.MultiLineString>[] = items.map(
+      (item) => ({
+        type: "Feature",
+        properties: {
+          slug: item.trail.slug,
+          color: getDifficultyColor(item.trail.difficulty),
+          isActive:
+            item.trail.slug === selectedSlug || item.trail.slug === hoveredSlug
+              ? 1
+              : 0,
+          isDimmed:
+            selectedSlug !== null && item.trail.slug !== selectedSlug ? 1 : 0,
+        },
+        geometry: {
+          type: "MultiLineString",
+          coordinates:
+            item.trackPaths.length > 0
+              ? item.trackPaths
+              : [item.trail.overview_geom.coordinates],
+        },
+      }),
+    );
 
-  const transformString = `translate(${SVG_W / 2 + pan.x}, ${SVG_H / 2 + pan.y}) scale(${zoom}) translate(${-SVG_W / 2}, ${-SVG_H / 2})`;
+    const collection: GeoJSON.FeatureCollection = {
+      type: "FeatureCollection",
+      features,
+    };
+
+    const existingSource = map.getSource("explore-trails") as
+      | maplibregl.GeoJSONSource
+      | undefined;
+
+    if (existingSource) {
+      existingSource.setData(collection);
+    } else {
+      map.addSource("explore-trails", {
+        type: "geojson",
+        data: collection,
+      });
+
+      map.addLayer({
+        id: "explore-trails-casing",
+        type: "line",
+        source: "explore-trails",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#FFFFFF",
+          "line-width": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            7,
+            ["case", ["==", ["get", "isActive"], 1], 5.5, 3.5],
+            13,
+            ["case", ["==", ["get", "isActive"], 1], 8.5, 6.5],
+          ],
+          "line-opacity": ["case", ["==", ["get", "isDimmed"], 1], 0.35, 0.9],
+        },
+      });
+
+      map.addLayer({
+        id: "explore-trails-line",
+        type: "line",
+        source: "explore-trails",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": ["get", "color"],
+          "line-width": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            7,
+            ["case", ["==", ["get", "isActive"], 1], 3.5, 2],
+            13,
+            ["case", ["==", ["get", "isActive"], 1], 5.5, 4],
+          ],
+          "line-opacity": ["case", ["==", ["get", "isDimmed"], 1], 0.35, 0.95],
+        },
+      });
+
+      map.addLayer({
+        id: "explore-trails-hit",
+        type: "line",
+        source: "explore-trails",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": "#000000",
+          "line-width": 14,
+          "line-opacity": 0,
+        },
+      });
+
+      map.on("mouseenter", "explore-trails-hit", (e) => {
+        map.getCanvas().style.cursor = "pointer";
+        const slug = e.features?.[0]?.properties?.slug;
+        if (typeof slug === "string" && slug.length > 0) {
+          onHoverSlugRef.current(slug);
+        }
+      });
+
+      map.on("mousemove", "explore-trails-hit", (e) => {
+        const slug = e.features?.[0]?.properties?.slug;
+        if (typeof slug === "string" && slug.length > 0) {
+          onHoverSlugRef.current(slug);
+        }
+      });
+
+      map.on("mouseleave", "explore-trails-hit", () => {
+        map.getCanvas().style.cursor = "";
+        onHoverSlugRef.current(null);
+      });
+    }
+  }, [items, hoveredSlug, selectedSlug, mapReady]);
+
+  // Render interactive WGS-84 trail pins
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    markersRef.current.forEach(({ marker }) => marker.remove());
+    markersRef.current.clear();
+
+    for (const item of items) {
+      const { trail, centerCoord } = item;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.dataset.explorePin = "true";
+      el.setAttribute("aria-label", `${trail.name_en} (${trail.distance_km} km)`);
+      el.style.display = "flex";
+      el.style.alignItems = "center";
+      el.style.justifyContent = "center";
+      el.style.width = "26px";
+      el.style.height = "26px";
+      el.style.borderRadius = "9999px";
+      el.style.border = "2.5px solid #FFFFFF";
+      el.style.boxShadow = "0 2px 8px rgba(0,0,0,0.32)";
+      el.style.cursor = "pointer";
+      el.style.transition = "transform 120ms ease, background-color 120ms ease";
+      el.title = `${trail.name_en} (${trail.distance_km} km)`;
+      el.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`;
+
+      el.addEventListener("mouseenter", () => onHoverSlug(trail.slug));
+      el.addEventListener("mouseleave", () => onHoverSlug(null));
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onSelectSlug(trail.slug);
+      });
+
+      const marker = new maplibregl.Marker({ element: el, anchor: "center" })
+        .setLngLat([centerCoord[0], centerCoord[1]])
+        .addTo(map);
+
+      markersRef.current.set(trail.slug, { marker, el });
+    }
+  }, [items, onHoverSlug, onSelectSlug]);
+
+  // Sync pin difficulty color and active/hover visual state without recreating markers
+  useEffect(() => {
+    for (const item of items) {
+      const entry = markersRef.current.get(item.trail.slug);
+      if (!entry) continue;
+      const isSelected = item.trail.slug === selectedSlug;
+      const isHovered = item.trail.slug === hoveredSlug;
+
+      entry.el.style.backgroundColor = getDifficultyColor(item.trail.difficulty);
+      entry.el.style.color = "#FFFFFF";
+      entry.el.style.transform = isSelected
+        ? "scale(1.2)"
+        : isHovered
+          ? "scale(1.12)"
+          : "scale(1)";
+      entry.el.style.boxShadow = isSelected
+        ? "0 0 0 2.5px #181A18, 0 3px 10px rgba(0,0,0,0.4)"
+        : "0 2px 8px rgba(0,0,0,0.32)";
+      entry.el.style.zIndex = isSelected ? "30" : isHovered ? "20" : "10";
+    }
+  }, [items, hoveredSlug, selectedSlug]);
+
+  // Smoothly frame the selected trail's refined route corridor when clicked
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedItem) return;
+    map.fitBounds(computeTrailBounds(selectedItem), {
+      padding: { top: 80, right: 80, bottom: 140, left: 80 },
+      maxZoom: 13.5,
+      duration: 550,
+    });
+  }, [selectedItem]);
+
+  // Re-fit bounds when filtered item list changes
+  const itemKeys = useMemo(() => items.map((i) => i.trail.slug).join(","), [items]);
+  useEffect(() => {
+    if (!selectedSlug) {
+      fitAll();
+    }
+  }, [itemKeys, fitAll, selectedSlug]);
 
   return (
-    <div className="relative flex h-full min-h-[400px] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#E8EFE4] shadow-2xs select-none">
-      {/* Top-Right Zoom & Reset Controls */}
-      <div className="absolute right-3 top-3 z-10 flex flex-col gap-1.5">
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#D1D5CB] bg-white/95 shadow-sm backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.min(4.5, Number((z + 0.5).toFixed(2))))}
-            aria-label="Zoom in map"
-            className="flex h-8 w-8 items-center justify-center border-b border-[#E2E4DD] text-[#1C201C] transition hover:bg-[#F6F6F3]"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.5).toFixed(2))))}
-            aria-label="Zoom out map"
-            className="flex h-8 w-8 items-center justify-center text-[#1C201C] transition hover:bg-[#F6F6F3]"
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-        </div>
+    <div className="relative flex h-full min-h-[420px] w-full flex-col overflow-hidden rounded-2xl border border-[#E2E4DD] bg-[#E8EFE4] sm:min-h-[520px]">
+      {/* Top-Left Basemap Toggle & Legend */}
+      <div
+        className={`pointer-events-none absolute right-14 z-20 flex flex-wrap items-center gap-2 ${topControlsClassName}`}
+      >
+        {topLeftSlot && <div className="pointer-events-auto">{topLeftSlot}</div>}
         <button
           type="button"
-          onClick={resetView}
+          onClick={() => setBasemap((prev) => (prev === "topo" ? "street" : "topo"))}
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-[#D1D5CB] bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#1C201C] shadow-xs backdrop-blur-sm transition hover:border-[#2C5601] hover:bg-white"
+        >
+          <Layers className="h-3.5 w-3.5 text-[#2C5601]" />
+          <span>{basemap === "topo" ? "OpenTopoMap" : "OpenStreetMap"}</span>
+        </button>
+
+        <div className="pointer-events-auto hidden items-center gap-2.5 rounded-full border border-[#E2E4DD] bg-white/95 px-3 py-1.5 text-[10px] font-semibold text-[#555D56] shadow-xs backdrop-blur-sm sm:inline-flex">
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#2E7D32]" />
+            Easy
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#1D6FA5]" />
+            Moderate
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#B82929]" />
+            Challenging
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2 w-2 rounded-full bg-[#2A2F2A]" />
+            Strenuous
+          </span>
+        </div>
+      </div>
+
+      {/* Top-Right Map Zoom & Fit Controls */}
+      <div className="absolute right-3 top-3 z-20 flex flex-col gap-1.5">
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomIn({ duration: 250 })}
+          aria-label="Zoom in map"
+          className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-xs backdrop-blur-sm transition hover:bg-white"
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => mapRef.current?.zoomOut({ duration: 250 })}
+          aria-label="Zoom out map"
+          className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-xs backdrop-blur-sm transition hover:bg-white"
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onSelectSlug(null);
+            fitAll();
+          }}
           aria-label="Reset map view"
-          title="Fit all audited trails"
-          className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-sm backdrop-blur-sm transition hover:bg-[#F6F6F3]"
+          className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#D1D5CB] bg-white/95 text-[#1C201C] shadow-xs backdrop-blur-sm transition hover:bg-white"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Interactive SVG Map Canvas */}
-      <svg
-        viewBox={`0 0 ${SVG_W} ${SVG_H}`}
-        role="img"
-        aria-label="Interactive China Hiking Trail Map"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        className={`h-full w-full flex-1 ${
-          isDragging ? "cursor-grabbing" : "cursor-grab"
-        }`}
-      >
-        <defs>
-          <radialGradient id="topoGlowWest" cx="25%" cy="58%" r="35%">
-            <stop offset="0%" stopColor="#DDE8D2" stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#F5F7F2" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="topoGlowEast" cx="78%" cy="48%" r="28%">
-            <stop offset="0%" stopColor="#E1EAD7" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#F5F7F2" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Sea / Background */}
-        <rect width={SVG_W} height={SVG_H} fill="#E4ECEA" />
-
-        <g transform={transformString}>
-          {/* Mainland China Landmass */}
-          <polygon
-            points={chinaPolygonPoints}
-            fill="#F6F7F2"
-            stroke="#C7D1C2"
-            strokeWidth={1.6 / zoom}
-            strokeLinejoin="round"
-          />
-
-          {/* Mountain Relief Shaded Zones (Hengduan Range & Anhui Highlands) */}
-          <polygon points={chinaPolygonPoints} fill="url(#topoGlowWest)" />
-          <polygon points={chinaPolygonPoints} fill="url(#topoGlowEast)" />
-
-          {/* Topographic Contour Rings around Hengduan / Yunnan Alps */}
-          {[75, 115, 155, 195].map((radius) => {
-            const [cx, cy] = projectWgs84(99.3, 27.8);
-            return (
-              <ellipse
-                key={`west-contour-${radius}`}
-                cx={cx}
-                cy={cy}
-                rx={radius}
-                ry={radius * 0.72}
-                fill="none"
-                stroke="#2C5601"
-                strokeOpacity={0.08}
-                strokeWidth={1 / zoom}
-                strokeDasharray="4 4"
-              />
-            );
-          })}
-
-          {/* Topographic Contour Rings around Huangshan Highlands */}
-          {[55, 90, 125].map((radius) => {
-            const [cx, cy] = projectWgs84(118.16, 30.13);
-            return (
-              <ellipse
-                key={`east-contour-${radius}`}
-                cx={cx}
-                cy={cy}
-                rx={radius}
-                ry={radius * 0.78}
-                fill="none"
-                stroke="#2C5601"
-                strokeOpacity={0.08}
-                strokeWidth={1 / zoom}
-                strokeDasharray="4 4"
-              />
-            );
-          })}
-
-          {/* WGS-84 Graticule Lines */}
-          {graticuleLines.lats.map(({ lat, y }) => (
-            <g key={`lat-${lat}`}>
-              <line
-                x1={0}
-                y1={y}
-                x2={SVG_W}
-                y2={y}
-                stroke="#B8C2B4"
-                strokeOpacity={0.38}
-                strokeWidth={0.75 / zoom}
-                strokeDasharray="3 5"
-              />
-              <text
-                x={12}
-                y={y - 4}
-                fill="#737B74"
-                fontSize={10 / Math.sqrt(zoom)}
-                fontFamily="monospace"
-              >
-                {lat}°N
-              </text>
-            </g>
-          ))}
-          {graticuleLines.lngs.map(({ lng, x }) => (
-            <g key={`lng-${lng}`}>
-              <line
-                x1={x}
-                y1={0}
-                x2={x}
-                y2={SVG_H}
-                stroke="#B8C2B4"
-                strokeOpacity={0.38}
-                strokeWidth={0.75 / zoom}
-                strokeDasharray="3 5"
-              />
-              <text
-                x={x + 4}
-                y={SVG_H - 12}
-                fill="#737B74"
-                fontSize={10 / Math.sqrt(zoom)}
-                fontFamily="monospace"
-              >
-                {lng}°E
-              </text>
-            </g>
-          ))}
-
-          {/* Jinsha / Yangtze River Reference Curve */}
-          <polyline
-            points={yangtzePoints}
-            fill="none"
-            stroke="#8FB8C8"
-            strokeWidth={2 / zoom}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeOpacity={0.75}
-          />
-
-          {/* Province Labels */}
-          {[
-            { label: "YUNNAN · 云南", coord: [101.2, 24.4] as [number, number] },
-            { label: "SICHUAN · 四川", coord: [103.5, 30.8] as [number, number] },
-            { label: "ANHUI · 安徽", coord: [117.1, 31.8] as [number, number] },
-          ].map((prov) => {
-            const [px, py] = projectWgs84(prov.coord[0], prov.coord[1]);
-            return (
-              <text
-                key={prov.label}
-                x={px}
-                y={py}
-                textAnchor="middle"
-                fill="#555D56"
-                fillOpacity={0.65}
-                fontSize={11 / Math.sqrt(zoom)}
-                fontWeight={700}
-                letterSpacing="0.08em"
-              >
-                {prov.label}
-              </text>
-            );
-          })}
-
-          {/* Trail Overview Track Lines & Interactive AllTrails Pins */}
-          {items.map((item) => {
-            const { trail, centerCoord, hasBlockingAlert } = item;
-            const isActive =
-              hoveredSlug === trail.slug || selectedSlug === trail.slug;
-            const [cx, cy] = projectWgs84(centerCoord[0], centerCoord[1]);
-
-            const overviewPoints = trail.overview_geom.coordinates
-              .map(([lng, lat]) => projectWgs84(lng, lat).join(","))
-              .join(" ");
-
-            // Offset label neatly so nearby Yunnan pins never collide
-            const isYubeng = trail.slug.includes("yubeng");
-            const labelOffsetY = isYubeng ? -22 : 24;
-
-            return (
-              <g
-                key={trail.id}
-                data-map-pin="true"
-                onMouseEnter={() => onHoverSlug(trail.slug)}
-                onMouseLeave={() => onHoverSlug(null)}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onSelectSlug(
-                    selectedSlug === trail.slug ? null : trail.slug,
-                  );
-                }}
-                className="cursor-pointer"
-              >
-                {/* Overview track segment */}
-                <polyline
-                  points={overviewPoints}
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth={(isActive ? 5 : 3.5) / zoom}
-                  strokeLinecap="round"
-                />
-                <polyline
-                  points={overviewPoints}
-                  fill="none"
-                  stroke={isActive ? "#1C201C" : "#2C5601"}
-                  strokeWidth={(isActive ? 3 : 2) / zoom}
-                  strokeLinecap="round"
-                />
-
-                {/* Active Halo */}
-                {isActive && (
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={18 / zoom}
-                    fill="#2C5601"
-                    fillOpacity={0.18}
-                  />
-                )}
-
-                {/* Marker Dot */}
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={(isActive ? 9.5 : 7.5) / zoom}
-                  fill={
-                    selectedSlug === trail.slug
-                      ? "#1C201C"
-                      : hasBlockingAlert
-                        ? "#B82929"
-                        : "#2C5601"
-                  }
-                  stroke="#FFFFFF"
-                  strokeWidth={2.5 / zoom}
-                />
-
-                {/* Compact AllTrails Map Pill Label */}
-                <g
-                  transform={`translate(${cx}, ${cy + labelOffsetY / zoom}) scale(${1 / zoom})`}
-                >
-                  <rect
-                    x={-72}
-                    y={-12}
-                    width={144}
-                    height={24}
-                    rx={12}
-                    fill={isActive ? "#1C201C" : "#FFFFFF"}
-                    stroke={isActive ? "#1C201C" : "#D1D5CB"}
-                    strokeWidth={1}
-                  />
-                  <text
-                    x={0}
-                    y={4}
-                    textAnchor="middle"
-                    fill={isActive ? "#FFFFFF" : "#1C201C"}
-                    fontSize={10.5}
-                    fontWeight={700}
-                  >
-                    {trail.name_en.split(" ")[0]}{" "}
-                    {trail.name_en.split(" ")[1] ?? ""} · {trail.distance_km}km
-                  </text>
-                </g>
-              </g>
-            );
-          })}
-        </g>
-      </svg>
+      {/* Geographically Accurate MapLibre GL JS Canvas */}
+      <div ref={containerRef} className="h-full min-h-[420px] w-full flex-1 sm:min-h-[520px]" />
 
       {/* Bottom Floating AllTrails Preview Card when a Pin is Selected */}
       {selectedItem && (
@@ -529,7 +561,7 @@ export function ChinaExploreMap({
                   {selectedItem.trail.elevation_gain_m} m
                 </span>
                 <Link
-                  href={`/trails/${selectedItem.trail.slug}`}
+                  href={`${trailHrefPrefix}/${selectedItem.trail.slug}`}
                   className="inline-flex items-center gap-1 rounded-full bg-[#2C5601] px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-[#214201]"
                 >
                   View Trail Guide
@@ -538,13 +570,6 @@ export function ChinaExploreMap({
               </div>
             </div>
           </div>
-
-          {selectedItem.hasBlockingAlert && (
-            <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-[#FDECEC] px-2.5 py-1 text-[11px] font-semibold text-[#B82929]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>Active partial closure notice — read before hiking</span>
-            </div>
-          )}
         </div>
       )}
     </div>

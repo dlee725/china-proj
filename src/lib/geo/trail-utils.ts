@@ -141,7 +141,7 @@ export function buildGpxXml(
 
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<gpx version="1.1" creator="Cloudstep Self-Guided China Hiking (WGS-84 EPSG:4326)" xmlns="http://www.topografix.com/GPX/1/1">',
+    '<gpx version="1.1" creator="GoYonder Self-Guided China Hiking (WGS-84 EPSG:4326)" xmlns="http://www.topografix.com/GPX/1/1">',
     "  <metadata>",
     `    <name>${escapeXml(`${trail.name_en} (${trail.name_zh})`)}</name>`,
     `    <desc>${escapeXml(trail.summary_en)}</desc>`,

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { getCatalogItems } from "@/lib/catalog";
-import { TrailCatalogClient } from "@/components/catalog/TrailCatalogClient";
+import { V2AtlasClient } from "@/components/v2/V2AtlasClient";
 
 export const metadata: Metadata = {
-  title: "Explore Trails | Cloudstep",
+  title: "Topographic Atlas",
   description:
-    "Explore legally open mountain hiking routes across China with interactive maps and stage-by-stage guides.",
+    "Explore legally open mountain hiking routes across western China with interactive maps and stage-by-stage guides.",
 };
 
 export const dynamic = "force-dynamic";
@@ -15,25 +15,17 @@ export default async function TrailsCatalogPage({
 }: {
   searchParams: Promise<{
     q?: string;
-    region?: string;
-    difficulty?: string;
     saved?: string;
-    days?: string;
-    altitude?: string;
   }>;
 }) {
   const params = await searchParams;
   const items = getCatalogItems();
 
   return (
-    <TrailCatalogClient
+    <V2AtlasClient
       items={items}
       initialQuery={params.q ?? ""}
-      initialRegion={params.region ?? "all"}
-      initialDifficulty={params.difficulty ?? "all"}
       initialSavedOnly={params.saved === "1"}
-      initialDaysBand={params.days ?? "all"}
-      initialAltitudeBand={params.altitude ?? "all"}
     />
   );
 }

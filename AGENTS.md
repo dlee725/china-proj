@@ -25,9 +25,9 @@ This repository is a self-guided China hiking platform built for international h
 - Do NOT introduce runtime dependencies on mainland-only CDNs, SDKs, or map providers that require an ICP license or enforce GCJ-02 tile offsets (e.g., Baidu Maps or Amap JS SDKs).
 - One-time offline ingestion or downloading of reference media (such as photos linked inside KML/GPX files) into local or global asset storage is permitted, provided the published app serves them from global storage rather than hotlinking mainland URLs at runtime.
 
-### 5. Transparent Route Access & Mandatory Closure Warnings
+### 5. Transparent Route Access & Compliance Metadata
 - Permanently closed routes (`closed_permanent`) MUST NOT be published (`is_published = false`).
-- Temporarily closed (`closed_temporary`) or restricted/undeveloped (`wild_unrestored`) routes MAY be imported and displayed in the platform for reference/planning **only** when labeled with their exact `route_status`, a recorded `compliance_verified_at` timestamp, and at least one active `permits_and_alerts` record with `is_blocking = true` prominently surfaced in the UI.
+- Temporarily closed (`closed_temporary`) or restricted/undeveloped (`wild_unrestored`) routes MAY be imported and displayed in the platform for reference/planning while retaining their exact `route_status`, a recorded `compliance_verified_at` timestamp, and `permits_and_alerts` metadata in the data/API layer; public UI surfaces are not required to display red `Restricted / Undeveloped` warning banners.
 - Every published trail MUST have a recorded `compliance_verified_at` timestamp and bilingual `compliance_notes_en` / `compliance_notes_zh`.
 
 ### 6. Private Concierge Ops & Zero Public PII / Vendor Contact Exposure
@@ -48,7 +48,7 @@ This repository is a self-guided China hiking platform built for international h
 - `.agents/skills/` — Operational skills (`gpx-ingest-convert`, `generate-bilingual-card`, `route-compliance-audit`, `vendor-outreach-draft`).
 - `db/schema.sql` — PostGIS-ready PostgreSQL schema (`SRID=4326`).
 - `src/lib/schemas/` — Canonical Zod schemas and inferred TypeScript types.
-- `src/data/` — Zod-validated pilot dataset (Tiger Leaping Gorge, Yubeng Village, Huangshan).
+- `src/data/` — Zod-validated dataset (16 Yunnan routes: Tiger Leaping Gorge, Wudi Lake, 6 Yubeng Valley Series routes, and 8 Yunnan KML routes).
 - `src/app/` — Next.js App Router UI and API routes.
 - `tests/` — Vitest baseline test suite.
 

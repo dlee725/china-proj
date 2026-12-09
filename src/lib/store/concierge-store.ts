@@ -38,6 +38,8 @@ interface StoredVaultRecord {
   passport_number_enc: string;
   passport_expiry_enc: string;
   contact_email_enc: string;
+  contact_phone_enc: string;
+  preferred_contact_method: "whatsapp" | "wechat" | "telegram";
   nationality: string;
   trip_end_date: string;
   purge_after: string;
@@ -118,6 +120,8 @@ function createInitialState(): ConciergeStoreState {
       passport_number_enc: encryptVaultField(sample.traveler_demo.passport_number),
       passport_expiry_enc: encryptVaultField(sample.traveler_demo.passport_expiry),
       contact_email_enc: encryptVaultField(sample.traveler_demo.contact_email),
+      contact_phone_enc: encryptVaultField(""),
+      preferred_contact_method: "whatsapp",
       nationality: sample.traveler_demo.nationality,
       trip_end_date: sample.check_out_date,
       purge_after: computePurgeAfterIso(sample.check_out_date),
@@ -253,6 +257,8 @@ export function submitPublicConciergeRequest(
     passport_number_enc: encryptVaultField(input.traveler.passport_number),
     passport_expiry_enc: encryptVaultField(input.traveler.passport_expiry),
     contact_email_enc: encryptVaultField(input.traveler.contact_email),
+    contact_phone_enc: encryptVaultField(input.traveler.phone_number),
+    preferred_contact_method: input.traveler.preferred_contact_method,
     nationality: input.traveler.nationality,
     trip_end_date: input.check_out_date,
     purge_after,

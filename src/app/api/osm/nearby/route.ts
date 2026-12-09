@@ -24,7 +24,7 @@ const OsmQuerySchema = z
     }
   });
 
-export const OsmPoiSchema = z.object({
+const OsmPoiSchema = z.object({
   id: z.string(),
   name: z.string(),
   category: z.enum(["viewpoint", "peak", "water", "shelter", "transit", "poi"]),
@@ -119,7 +119,7 @@ out body 40;
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-        "User-Agent": "CloudstepHikingPlatform/1.0",
+        "User-Agent": "GoYonderHikingPlatform/1.0",
       },
       body: `data=${encodeURIComponent(overpassQuery)}`,
       signal: AbortSignal.timeout(6500),
