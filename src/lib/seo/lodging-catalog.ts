@@ -28,7 +28,6 @@ export interface TrailLogisticsGuide {
 const TRAIL_HUB_GROUP_MAP: Record<string, LogisticsHubGroup> = {
   "tiger-leaping-gorge-high-trail": "Lijiang & Gorge",
   "haba-black-lake": "Lijiang & Gorge",
-  "ganheba-glacier-valley": "Lijiang & Gorge",
   "wudi-lake-alpine-loop": "Shangri-La",
   "abuji-tso-traverse": "Shangri-La",
   "qianhu-mountain-lakes": "Shangri-La",

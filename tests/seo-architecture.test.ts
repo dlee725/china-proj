@@ -60,9 +60,15 @@ describe("Programmatic Hub-and-Spoke SEO & Privacy Guardrails", () => {
       ).toBe(true);
     }
 
-    // All 16 trails covered in the unified Lodging & Transportation catalog
+    // All 14 currently published trails covered in the unified Lodging & Transportation catalog (Meili North Slope hidden, Ganheba removed)
     const allGuides = getAllTrailLogisticsGuides();
-    expect(allGuides).toHaveLength(16);
+    expect(allGuides).toHaveLength(14);
+    expect(allGuides.some((g) => g.trail.slug === "meili-north-slope")).toBe(
+      false,
+    );
+    expect(allGuides.some((g) => g.trail.slug === "ganheba-glacier-valley")).toBe(
+      false,
+    );
     for (const guide of allGuides) {
       expect(guide.transport.gatewayHubs.length).toBeGreaterThan(0);
       expect(guide.transport.vehicleOptions.length).toBeGreaterThan(0);

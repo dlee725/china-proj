@@ -279,32 +279,6 @@ export const TRAIL_PHOTOS: Record<string, TrailPhoto[]> = {
       stage_number: 1,
     },
   ],
-  "ganheba-glacier-valley": [
-    {
-      src: "/images/trails/ganheba-hero.jpg",
-      alt_en: "Jagged granite spires and snow-lined cliffs of Jade Dragon Snow Mountain in Lijiang",
-      caption_en: "Jade Dragon Snow Mountain spires rising above Ganheba canyon",
-      caption_zh: "玉龙雪山干河坝冰川峰林与花岗岩峭壁",
-      location_label: "Jade Dragon Gorge · 3,645m",
-      stage_number: 1,
-    },
-    {
-      src: "/images/trails/ganheba-glacier-valley-kml/ganheba-photo-010.jpg",
-      alt_en: "Ganheba dry glacial gorge beneath Jade Dragon Snow Mountain",
-      caption_en: "Dry glacier canyon beneath Jade Dragon Snow Mountain",
-      caption_zh: "玉龙雪山干河坝冰川干谷",
-      location_label: "Upper Canyon · 3,635m",
-      stage_number: 1,
-    },
-    {
-      src: "/images/trails/ganheba-glacier-valley-kml/ganheba-photo-018.jpg",
-      alt_en: "Limestone wash exit in Ganheba canyon",
-      caption_en: "Exit wash descending toward Ganhaizi",
-      caption_zh: "干河坝下段峡谷河床",
-      location_label: "Canyon Wash · 3,221m",
-      stage_number: 1,
-    },
-  ],
   "meili-north-slope": [
     {
       src: "/images/trails/meili-north-slope-hero.jpg",

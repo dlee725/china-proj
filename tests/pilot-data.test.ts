@@ -20,7 +20,7 @@ describe("Pilot dataset integrity", () => {
     expect(slugs).toContain("nanjiluo-alpine-lakes");
     expect(slugs).toContain("abuji-tso-traverse");
     expect(slugs).toContain("haba-black-lake");
-    expect(slugs).toContain("ganheba-glacier-valley");
+    expect(slugs).not.toContain("ganheba-glacier-valley");
     expect(slugs).toContain("meili-north-slope");
     expect(slugs).toContain("qianhu-mountain-lakes");
     expect(slugs).toContain("pudacuo-niru-trail");
@@ -32,7 +32,11 @@ describe("Pilot dataset integrity", () => {
     for (const trail of PILOT_DATASET.trails) {
       expect(trail.crs).toBe("EPSG:4326");
       expect(trail.route_status).not.toBe("closed_permanent");
-      expect(trail.is_published).toBe(true);
+      if (trail.slug === "meili-north-slope") {
+        expect(trail.is_published).toBe(false);
+      } else {
+        expect(trail.is_published).toBe(true);
+      }
       expect(trail.compliance_verified_at).not.toBeNull();
 
       if (

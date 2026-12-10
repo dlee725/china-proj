@@ -4,7 +4,6 @@ import wudiManifest from "../../public/images/trails/wudi-lake-kml/manifest.json
 import nanjiluoManifest from "../../public/images/trails/nanjiluo-alpine-lakes-kml/manifest.json";
 import abujiManifest from "../../public/images/trails/abuji-tso-traverse-kml/manifest.json";
 import habaManifest from "../../public/images/trails/haba-black-lake-kml/manifest.json";
-import ganhebaManifest from "../../public/images/trails/ganheba-glacier-valley-kml/manifest.json";
 import meiliNorthManifest from "../../public/images/trails/meili-north-slope-kml/manifest.json";
 import qianhuManifest from "../../public/images/trails/qianhu-mountain-lakes-kml/manifest.json";
 import niruManifest from "../../public/images/trails/pudacuo-niru-trail-kml/manifest.json";
@@ -171,13 +170,6 @@ const HABA_HOTSPOTS = buildManifestHotspots(
   "Haba Black Lake Trail Photo",
 );
 
-const GANHEBA_HOTSPOTS = buildManifestHotspots(
-  ganhebaManifest as KmlManifestItem[],
-  "ganheba",
-  "ganheba-glacier-valley-kml",
-  "Ganheba Trail Photo",
-);
-
 const MEILI_NORTH_HOTSPOTS = buildManifestHotspots(
   meiliNorthManifest as KmlManifestItem[],
   "meili-north",
@@ -218,7 +210,6 @@ const STATIC_HOTSPOTS: Record<string, TrailPhotoHotspot[]> = {
   "nanjiluo-alpine-lakes": NANJILUO_HOTSPOTS,
   "abuji-tso-traverse": ABUJI_HOTSPOTS,
   "haba-black-lake": HABA_HOTSPOTS,
-  "ganheba-glacier-valley": GANHEBA_HOTSPOTS,
   "meili-north-slope": MEILI_NORTH_HOTSPOTS,
   "qianhu-mountain-lakes": QIANHU_HOTSPOTS,
   "pudacuo-niru-trail": NIRU_HOTSPOTS,

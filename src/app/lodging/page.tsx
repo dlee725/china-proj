@@ -51,9 +51,9 @@ export default function LodgingAndTransportGuidePage() {
     },
     {
       question:
-        "Which Yunnan corridors have official park shuttle buses versus private 4WD transfers?",
+        "Which Yunnan corridors have official shuttles or shared carpools versus private charters?",
       answer:
-        "Yubeng Valley (from Xidang Ticket Office) and Nanjiluo (from the visitor center) use official scenic transit buses, while private cars cannot enter the villages. Corridors like Wudi Lake, Abuji Tso, Haba Black Lake, Ganheba, Qianhu Mountain, and Pudacuo-Niru have no fixed park shuttle and rely on pre-booked SUVs or 4WD transfers.",
+        "Yubeng Valley (Xidang eco-bus), Nanjiluo (seasonal visitor-center shuttle), and Abuji Tso (scenic-area round-trip day shuttle) operate official transit options. Tiger Leaping Gorge, Wudi Lake (with Dukezong hotel pickup), Haba Black Lake (plus local village shuttles), and Kongque Mountain (2-day group carpools) offer shared carpools or private cars, while Qianhu Mountain and Pudacuo–Niru rely on private SUV/car charters.",
     },
     {
       question:

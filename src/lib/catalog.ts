@@ -70,10 +70,9 @@ const TRAIL_SEASON_META: Record<string, string> = {
   "nanjiluo-alpine-lakes": "Jun–Oct",
   "abuji-tso-traverse": "May–Oct",
   "haba-black-lake": "May–Oct",
-  "ganheba-glacier-valley": "May–Oct",
   "meili-north-slope": "Jun–Oct",
   "qianhu-mountain-lakes": "May–Oct",
-  "pudacuo-niru-trail": "May–Oct",
+  "pudacuo-niru-trail": "Jun–Aug (Wildflowers), Sep–Oct",
   "kongque-mountain-pass": "Jun–Oct",
 };
 
@@ -89,7 +88,6 @@ const TRAIL_ROUTE_TYPE: Record<string, RouteTypeLabel> = {
   "nanjiluo-alpine-lakes": "Mountain Loop",
   "abuji-tso-traverse": "Point-to-Point",
   "haba-black-lake": "Point-to-Point",
-  "ganheba-glacier-valley": "Point-to-Point",
   "meili-north-slope": "Mountain Loop",
   "qianhu-mountain-lakes": "Mountain Loop",
   "pudacuo-niru-trail": "Mountain Loop",
@@ -157,11 +155,6 @@ const TRAIL_TAGS: Record<string, string[]> = {
     "Alpine Lake",
     "Restricted Zone",
   ],
-  "ganheba-glacier-valley": [
-    "Canyon & Gorge",
-    "Glacier Valley",
-    "Restricted Zone",
-  ],
   "meili-north-slope": [
     "Expedition Loop",
     "High Altitude",
@@ -174,8 +167,8 @@ const TRAIL_TAGS: Record<string, string[]> = {
   ],
   "pudacuo-niru-trail": [
     "Alpine Pastures",
-    "Mountain Loop",
-    "Restricted Zone",
+    "Seven-Color Waterfall",
+    "Highland Camping",
   ],
   "kongque-mountain-pass": [
     "Mountain Pass",
